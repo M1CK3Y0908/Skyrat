@@ -3,10 +3,12 @@
 	"id": "skyrat",
 	"version": "${version}",
 	"name": "SkyRat",
-	"description": "SkyRat mod for Minecraft 26.4.",
+	"description": "SkyRat: a SigmaClient Jello UI port (modern main menu, ClickGUI and KeyStrokes) for Minecraft 26.4.",
 	"authors": [
 		"SkyRat"
 	],
+	"license": "GPL-3.0-only",
+	"icon": "assets/skyrat/textures/ui/mainmenu/logo.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [

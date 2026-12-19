@@ -1,8 +1,69 @@
 # SkyRat
 
-SkyRat 是一个精确面向 **Minecraft 26.4.0** 的 Fabric 模组脚手架。当前版本只包含空的入口类，能够正常加载，但还没有任何玩法功能。
+SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前版本移植了 SigmaClient 的 Jello 界面：现代主界面、ClickGUI 以及 KeyStrokes 按键显示。
 
 仓库地址：[M1CK3Y0908/Skyrat](https://github.com/M1CK3Y0908/Skyrat)
+
+## 已移植内容
+
+### 现代主界面
+
+- Jello 分层视差背景、气泡、Logo 和五个图标按钮（单人、多人、Realms、选项、Alt Manager）。
+- 左上角 Exit / Changelog / Switch 文字按钮和悬停下划线动画。
+- 退出时的告别动画与 2 秒后关闭游戏。
+- Changelog 覆盖层：标题、Sigma 版本信息、逐条滑入/淡入的更新日志以及滚动条。
+- Sigma 的版权与版本文字，包括 `Jello for Sigma 5.1.1b16 - 1.7.2 to 1.21.11`。
+
+### ClickGUI
+
+- 默认按 **右 Shift** 打开（只在没有打开其他界面的游戏内生效，和 Sigma 一致）。
+- 照搬 Jello 的 8 个分类面板和 138 个模块的目录顺序、分类顺序及名称。
+- 面板支持拖动、置顶、滚轮滚动和悬停动画。
+- 左键切换模块开关；右键打开该模块的设置面板。
+- 设置面板支持：
+  - 布尔开关（含勾选动画）
+  - 数值滑块
+  - 模式下拉框
+  - 文本输入框
+  - HSV 颜色选择器（色块、色相条、圆形预览、彩虹开关）
+  - 方块列表选择器（带搜索、方块图标和滚动）
+  - 子选项（SubOption）分组
+  - 字体设置卡片（界面外观）
+- 点击设置面板外部可关闭设置面板；按 Esc 关闭 ClickGUI。
+- 右下角保留 IRC 与设置按钮（当前为占位提示）。
+
+### KeyStrokes
+
+- 移植 Sigma 的 KeyStrokes HUD 布局、按键文字、按下高亮、阴影和点击涟漪动画。
+- 支持 W / A / S / D、左键 / 右键。
+- 默认关闭，和 Sigma 一样，需要在 ClickGUI 的 **GUI → KeyStrokes** 中开启。
+- 显示时自动避开 F1 隐藏界面和 F3 调试信息。
+
+## 操作
+
+| 操作 | 效果 |
+| --- | --- |
+| 游戏内按右 Shift | 打开 / 关闭 ClickGUI |
+| ClickGUI 中左键模块 | 切换模块开关 |
+| ClickGUI 中右键模块 | 打开模块设置 |
+| 点击设置面板外部 | 关闭设置面板 |
+| 鼠标滚轮 | 滚动模块列表、设置或 Changelog |
+| 主界面点击 Changelog | 打开更新日志 |
+| Changelog 页面按 Esc | 返回主界面 |
+| 主界面按 Esc | 不执行操作（和 Sigma 一致） |
+
+## 当前范围与已知限制
+
+本次是 **UI 移植**，没有移植模块的玩法逻辑：
+
+- 只有 **KeyStrokes** 会在游戏内产生实际渲染效果；其余模块的开关和设置只改变界面状态。
+- 模块开关、设置值和颜色/彩虹状态目前只保存在本次运行的内存中，重新启动游戏后会恢复默认值。
+- 没有建模 Sigma 中按模式条件隐藏设置项的逻辑，因此部分设置面板会显示比原版更多的设置。
+- 没有移植 Sigma 的模块快捷键、配置管理/配置切换、JelloPortal（ViaVersion 版本选择）、音乐播放器、IRC 聊天面板、BrainFreeze 粒子、Alt Manager 和 Switch 界面。
+- 主界面的 Alt Manager 与 Switch 按钮、ClickGUI 的 IRC 与设置按钮目前只会显示占位提示。
+- Multiplayer 按钮打开原版多人游戏列表（不是 JelloPortal），Realms 按钮打开原版 Realms 界面。
+- 字体设置卡片目前没有实现从自定义字体文件夹导入和切换字体，只保留界面外观。
+- 主窗口标题栏仍由 Minecraft 控制，没有改成 Sigma 的窗口标题。
 
 ## 环境
 
@@ -30,20 +91,34 @@ SkyRat 是一个精确面向 **Minecraft 26.4.0** 的 Fabric 模组脚手架。�
 ```powershell
 # 启动客户端
 .\gradlew.bat runClient
-
-# 启动服务端
-.\gradlew.bat runServer
 ```
+
+Minecraft 26.1 起游戏不再混淆，因此项目使用官方 Mojang 命名，不需要 Yarn 映射。
 
 ## 项目结构
 
 ```text
 src/
 ├─ main/
-│  ├─ java/com/skyrat/SkyRat.java              # 通用入口（当前为空）
-│  └─ resources/fabric.mod.json                # 模组元数据
+│  ├─ java/com/skyrat/SkyRat.java
+│  └─ resources/
+│     ├─ fabric.mod.json
+│     └─ assets/skyrat/
+│        ├─ font/                         # Jello Helvetica Neue 字体
+│        ├─ textures/ui/                  # 主界面、阴影和滚动条素材
+│        └─ ui/                           # 模块目录与 Changelog
 └─ client/
-   └─ java/com/skyrat/client/SkyRatClient.java # 客户端入口（当前为空）
+   ├─ java/com/skyrat/client/
+   │  ├─ SkyRatClient.java                # 按键、主界面替换与 HUD 注册
+   │  ├─ module/                          # 模块目录模型
+   │  └─ ui/                              # 主界面、ClickGUI、设置与 HUD
+   └─ resources/assets/skyrat/lang/       # 按键名称本地化
 ```
 
-后续添加功能时，从 `SkyRat.java` 和 `SkyRatClient.java` 开始即可。Minecraft 26.1 起游戏不再混淆，因此项目使用官方 Mojang 命名，不需要 Yarn 映射。
+## 许可与致谢
+
+本项目整体以 **GNU GPL v3** 发布，详见 [LICENSE](LICENSE)。
+
+界面实现、交互参数、模块目录数据、字体与图片素材移植自 [SigmaClient](https://github.com/juzibujiji/SigmaClient)（GPL-3.0）。SigmaClient 的原项目与[上游 SigmaRebase](https://github.com/Sigma-Skidder-Team/SigmaRebase) 的版权归其作者所有。
+
+按键点击音效当前使用原版 `ui.button.click`，没有引入 Sigma 自定义的 MP3 点击音效。

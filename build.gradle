@@ -23,8 +23,8 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	// Fabric API is not required for this empty mod to load, but it is included
-	// so that features can be added later without changing the build setup.
+	// Fabric API supplies screen events, key mapping contexts and HUD registration
+	// used by the ported Jello UI.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
@@ -47,6 +47,16 @@ java {
 
 	sourceCompatibility = JavaVersion.VERSION_25
 	targetCompatibility = JavaVersion.VERSION_25
+}
+
+// Make the GPL notice travel with the distributable mod jar.
+tasks.named('jar') {
+	from('LICENSE') {
+		into('')
+	}
+	from('NOTICE') {
+		into('')
+	}
 }
 
 publishing {

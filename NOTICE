@@ -1,0 +1,24 @@
+SkyRat
+======
+
+SkyRat is a Fabric mod for Minecraft 26.4 that ports parts of the SigmaClient
+Jello user interface.
+
+This project contains work derived from SigmaClient:
+
+  SigmaClient
+  https://github.com/juzibujiji/SigmaClient
+  upstream: https://github.com/Sigma-Skidder-Team/SigmaRebase
+
+SigmaClient is distributed under the GNU General Public License, version 3.
+The same license applies to the derived portions of this repository; see the
+LICENSE file.
+
+Ported UI components and data include the Jello main menu, ClickGUI panels and
+settings, the KeyStrokes HUD, the Jello module catalog (generated from the
+SigmaClient module definitions), and the Jello UI fonts, textures, icons,
+logos and backgrounds.
+
+Some gameplay, auxiliary UI, network, music, IRC and configuration features of
+SigmaClient are not included in this repository. Their original attribution
+notices remain in the SigmaClient project.
