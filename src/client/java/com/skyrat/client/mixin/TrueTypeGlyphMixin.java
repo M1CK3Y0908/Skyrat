@@ -1,6 +1,7 @@
 package com.skyrat.client.mixin;
 
 import com.mojang.blaze3d.font.GlyphInfo;
+import com.skyrat.client.font.SkyRatRoundedGlyph;
 
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;

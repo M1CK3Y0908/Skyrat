@@ -2,6 +2,7 @@ package com.skyrat.client.mixin;
 
 import com.mojang.blaze3d.font.TrueTypeGlyphProvider;
 import com.mojang.blaze3d.font.UnbakedGlyph;
+import com.skyrat.client.font.SkyRatRoundedGlyph;
 
 import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
 
@@ -22,7 +23,7 @@ public abstract class TrueTypeGlyphProviderMixin {
 	@Final
 	private float oversample;
 
-	@Inject(method = "loadGlyph", at = @At("RETURN"))
+	@Inject(method = "loadGlyph", at = @At("RETURN"), cancellable = true)
 	private void skyrat$alignGlyphAdvances(CallbackInfoReturnable<UnbakedGlyph> callback) {
 		UnbakedGlyph glyph = callback.getReturnValue();
 		if (glyph instanceof SkyRatRoundedGlyph rounded) {

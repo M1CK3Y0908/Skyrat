@@ -32,7 +32,7 @@ public abstract class FontManagerMixin {
 	private static final Logger LOGGER = LoggerFactory.getLogger("skyrat");
 
 	@SuppressWarnings("unchecked")
-	@Inject(method = "loadResourceStack", at = @At("RETURN"))
+	@Inject(method = "loadResourceStack", at = @At("RETURN"), cancellable = true)
 	private static void skyrat$bakeDefaultFontAtGuiScale(
 			List<Resource> resourceStack,
 			Identifier fontName,
