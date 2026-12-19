@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.skyrat.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "FontManagerMixin",
+    "TrueTypeGlyphMixin",
+    "TrueTypeGlyphProviderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

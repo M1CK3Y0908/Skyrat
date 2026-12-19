@@ -19,6 +19,15 @@ settings, the KeyStrokes HUD, the Jello module catalog (generated from the
 SigmaClient module definitions), and the Jello UI fonts, textures, icons,
 logos and backgrounds.
 
+The bundled Helvetica Neue and HarmonyOS Sans SC font files originate from the
+SigmaClient font resources. Helvetica Neue is a trademark of Monotype Imaging
+Inc. and/or its licensors; HarmonyOS Sans SC is a Huawei font. They remain
+subject to their own font licenses and are not relicensed by this project.
+
+The font resolution and glyph advance alignment are informed by the text
+systems of ModernUI and ModernUI-MC by BloCamLimb and contributors
+(LGPL-3.0-or-later, https://github.com/BloCamLimb/ModernUI).
+
 Some gameplay, auxiliary UI, network, music, IRC and configuration features of
 SigmaClient are not included in this repository. Their original attribution
 notices remain in the SigmaClient project.

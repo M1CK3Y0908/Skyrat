@@ -1,6 +1,6 @@
 # SkyRat
 
-SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前版本移植了 SigmaClient 的 Jello 界面：现代主界面、ClickGUI 以及 KeyStrokes 按键显示。
+SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前版本移植了 SigmaClient 的 Jello 界面：现代主界面、ClickGUI 以及 KeyStrokes 按键显示，并把游戏默认字体统一为当前 Jello 字体。
 
 仓库地址：[M1CK3Y0908/Skyrat](https://github.com/M1CK3Y0908/Skyrat)
 
@@ -39,6 +39,15 @@ SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前�
 - 默认关闭，和 Sigma 一样，需要在 ClickGUI 的 **GUI → KeyStrokes** 中开启。
 - 显示时自动避开 F1 隐藏界面和 F3 调试信息。
 
+### 全局字体
+
+- 将 `minecraft:default` 字体替换为当前 Jello 的 Helvetica Neue Light（基础字号 9，匹配原版行高和字号观感）；聊天、F3、HUD、物品名称、菜单、世界内文字等所有使用默认字体的内容都会生效。
+- 汉字使用随包附带的 HarmonyOS Sans SC Regular 回退，其他 Helvetica 未覆盖的字符再回退到原版字形。
+- 字形图集按当前 GUI 缩放烘焙，并把 TrueType 字形步进对齐到整设备像素；避免 Minecraft 使用 NEAREST 采样时因图集缩放或小数步进产生的锯齿、断笔画和粗细不均。
+- Jello 界面字体（ClickGUI、主菜单、设置面板与 KeyStrokes）使用独立的 1:1 像素密度，保留 Sigma 的字号与行高。
+- 更换 GUI 缩放时会自动重新烘焙字体并触发一次资源重载，期间可能出现短暂的加载界面。
+- 附魔台银河字母等显式使用 `minecraft:alt` 的特殊装饰字体保持原版。
+
 ## 操作
 
 | 操作 | 效果 |
@@ -62,7 +71,7 @@ SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前�
 - 没有移植 Sigma 的模块快捷键、配置管理/配置切换、JelloPortal（ViaVersion 版本选择）、音乐播放器、IRC 聊天面板、BrainFreeze 粒子、Alt Manager 和 Switch 界面。
 - 主界面的 Alt Manager 与 Switch 按钮、ClickGUI 的 IRC 与设置按钮目前只会显示占位提示。
 - Multiplayer 按钮打开原版多人游戏列表（不是 JelloPortal），Realms 按钮打开原版 Realms 界面。
-- 字体设置卡片目前没有实现从自定义字体文件夹导入和切换字体，只保留界面外观。
+- 字体设置卡片目前没有实现从自定义字体文件夹导入和切换字体，只保留界面外观；全局字体固定为 Helvetica Neue Light + HarmonyOS Sans SC 回退。
 - 主窗口标题栏仍由 Minecraft 控制，没有改成 Sigma 的窗口标题。
 
 ## 环境
@@ -103,13 +112,18 @@ src/
 │  ├─ java/com/skyrat/SkyRat.java
 │  └─ resources/
 │     ├─ fabric.mod.json
-│     └─ assets/skyrat/
-│        ├─ font/                         # Jello Helvetica Neue 字体
-│        ├─ textures/ui/                  # 主界面、阴影和滚动条素材
-│        └─ ui/                           # 模块目录与 Changelog
+│     ├─ skyrat.mixins.json               # 字体图集分辨率与字形对齐 mixin
+│     └─ assets/
+│        ├─ minecraft/font/default.json   # 全局默认字体覆盖
+│        └─ skyrat/
+│           ├─ font/                      # Helvetica Neue + HarmonyOS Sans SC
+│           ├─ textures/ui/               # 主界面、阴影和滚动条素材
+│           └─ ui/                        # 模块目录与 Changelog
 └─ client/
    ├─ java/com/skyrat/client/
-   │  ├─ SkyRatClient.java                # 按键、主界面替换与 HUD 注册
+   │  ├─ SkyRatClient.java                # 按键、主界面替换、HUD 与字体重建
+   │  ├─ font/                            # 字体像素密度跟踪
+   │  ├─ mixin/                           # 字体图集与字形步进 mixin
    │  ├─ module/                          # 模块目录模型
    │  └─ ui/                              # 主界面、ClickGUI、设置与 HUD
    └─ resources/assets/skyrat/lang/       # 按键名称本地化
@@ -119,6 +133,6 @@ src/
 
 本项目整体以 **GNU GPL v3** 发布，详见 [LICENSE](LICENSE)。
 
-界面实现、交互参数、模块目录数据、字体与图片素材移植自 [SigmaClient](https://github.com/juzibujiji/SigmaClient)（GPL-3.0）。SigmaClient 的原项目与[上游 SigmaRebase](https://github.com/Sigma-Skidder-Team/SigmaRebase) 的版权归其作者所有。
+界面实现、交互参数、模块目录数据、字体与图片素材移植自 [SigmaClient](https://github.com/juzibujiji/SigmaClient)（GPL-3.0）。SigmaClient 的原项目与[上游 SigmaRebase](https://github.com/Sigma-Skidder-Team/SigmaRebase) 的版权归其作者所有。字体渲染的按设备像素密度烘焙、NEAREST 图集和整像素字形步进思路参考了 [ModernUI](https://github.com/BloCamLimb/ModernUI) 与 ModernUI-MC；Helvetica Neue 与 HarmonyOS Sans SC 字体文件来自 SigmaClient 的字体资源，其字体本身的权利归各自权利人所有。
 
 按键点击音效当前使用原版 `ui.button.click`，没有引入 Sigma 自定义的 MP3 点击音效。
