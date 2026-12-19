@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "skyrat",
+	"version": "${version}",
+	"name": "SkyRat",
+	"description": "SkyRat mod for Minecraft 26.4.",
+	"authors": [
+		"SkyRat"
+	],
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.skyrat.SkyRat"
+		],
+		"client": [
+			"com.skyrat.client.SkyRatClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "26.4",
+		"java": ">=25",
+		"fabric-api": "0.169.4+26.4"
+	}
+}
