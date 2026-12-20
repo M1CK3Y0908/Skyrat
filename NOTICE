@@ -1,0 +1,12 @@
+Sigma 26.4.1 visual client migration
+====================================
+
+This repository is a modified version of the visual interface from SigmaClient,
+adapted to Minecraft 26.4.1 as a directly patched client. It is not a Fabric mod.
+
+Original project: SigmaClient (Jello)
+Upstream: https://github.com/juzibujiji/SigmaClient
+Original license: GNU General Public License v3.0 (see LICENSE)
+
+Minecraft is a trademark of Mojang Synergies AB. This project is not affiliated
+with Mojang or Microsoft.

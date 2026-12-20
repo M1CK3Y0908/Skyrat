@@ -1,0 +1,164 @@
+import groovy.json.JsonSlurper
+
+import java.security.MessageDigest
+
+plugins {
+	id 'java'
+}
+
+group = 'com.mentalfrostbyte'
+version = project.findProperty('version') ?: '5.1.0-26.4.1'
+
+repositories {
+	mavenCentral()
+}
+
+def minecraftVersion = providers.gradleProperty('minecraft_version').get()
+def directRoot = layout.projectDirectory.dir('.direct')
+def minecraftCache = directRoot.dir("minecraft/${minecraftVersion}")
+def versionJsonFile = minecraftCache.file("${minecraftVersion}.json").asFile
+def clientJarFile = minecraftCache.file('client.jar').asFile
+def librariesDir = minecraftCache.dir('libs').asFile
+
+def sha1Of = { File file ->
+	MessageDigest digest = MessageDigest.getInstance('SHA-1')
+	file.withInputStream { input ->
+		byte[] buffer = new byte[8192]
+		int read
+		while ((read = input.read(buffer)) != -1) {
+			digest.update(buffer, 0, read)
+		}
+	}
+	digest.digest().encodeHex().toString()
+}
+
+def fetch = { String url, File target, String expectedSha1 ->
+	if (target.isFile() && (expectedSha1 == null || sha1Of(target) == expectedSha1)) {
+		return
+	}
+	target.parentFile.mkdirs()
+	println "Downloading ${url}"
+	URLConnection connection = new URL(url).openConnection()
+	connection.connectTimeout = 30000
+	connection.readTimeout = 120000
+	connection.inputStream.withCloseable { input ->
+		target.withOutputStream { output ->
+			byte[] buffer = new byte[16384]
+			int read
+			while ((read = input.read(buffer)) != -1) {
+				output.write(buffer, 0, read)
+			}
+		}
+	}
+	if (expectedSha1 != null && sha1Of(target) != expectedSha1) {
+		throw new GradleException("SHA-1 mismatch for ${target.name}")
+	}
+}
+
+tasks.register('prepareMinecraft') {
+	group = 'build'
+	description = 'Downloads the official 26.4.1 client jar and its compile-time libraries.'
+
+	inputs.property('minecraftVersion', minecraftVersion)
+	outputs.file(clientJarFile)
+	outputs.dir(librariesDir)
+
+	doLast {
+		if (!versionJsonFile.isFile()) {
+			URLConnection manifestConnection = new URL('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json').openConnection()
+			manifestConnection.connectTimeout = 30000
+			manifestConnection.readTimeout = 120000
+			def manifest
+			manifestConnection.inputStream.withCloseable { input ->
+				manifest = new JsonSlurper().parse(input)
+			}
+			def versionEntry = manifest.versions.find { it.id == minecraftVersion }
+			if (versionEntry == null) {
+				throw new GradleException("Minecraft ${minecraftVersion} is not in the official version manifest")
+			}
+			fetch(versionEntry.url, versionJsonFile, null)
+		}
+
+		def versionJson = new JsonSlurper().parse(versionJsonFile)
+		def clientDownload = versionJson.downloads?.client
+		if (clientDownload == null) {
+			throw new GradleException("The Minecraft metadata has no client download")
+		}
+		fetch(clientDownload.url, clientJarFile, clientDownload.sha1)
+
+		librariesDir.mkdirs()
+		versionJson.libraries.each { library ->
+			def artifact = library.downloads?.artifact
+			if (artifact == null) {
+				return
+			}
+			// Native classifiers are not needed to compile the UI classes. They are
+			// provided by the launcher when the modified client version is started.
+			if (library.name.split(':').length != 3) {
+				return
+			}
+			File target = new File(librariesDir, artifact.path)
+			fetch(artifact.url, target, artifact.sha1)
+		}
+		println "Prepared Minecraft ${minecraftVersion} in ${minecraftCache.asFile}"
+	}
+}
+
+sourceSets {
+	patcher {
+		java.srcDirs = ['tools/patcher/src/main/java']
+		resources.srcDirs = []
+	}
+}
+
+dependencies {
+	// Compile against the official, unobfuscated 26.4.1 client and its libraries.
+	compileOnly files(clientJarFile)
+	compileOnly fileTree(dir: librariesDir, include: '**/*.jar')
+
+	patcherImplementation 'org.ow2.asm:asm:9.10.1'
+	patcherImplementation 'org.ow2.asm:asm-tree:9.10.1'
+}
+
+tasks.named('compileJava') {
+	dependsOn 'prepareMinecraft'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.encoding = 'UTF-8'
+}
+
+tasks.named('jar') {
+	archiveBaseName = 'sigma-payload'
+	archiveVersion = project.version
+
+	from('LICENSE') {
+		into('')
+	}
+	from('NOTICE') {
+		into('')
+	}
+}
+
+def finalClientJar = layout.buildDirectory.file("libs/Sigma-${minecraftVersion}-client.jar")
+
+tasks.register('patchClient', JavaExec) {
+	group = 'build'
+	description = 'Merges the Sigma payload into the official 26.4.1 client jar and injects the visual entry hooks.'
+	dependsOn 'prepareMinecraft', 'jar', 'patcherClasses'
+	classpath = sourceSets.patcher.runtimeClasspath
+	mainClass = 'com.mentalfrostbyte.tools.Patcher'
+	outputs.file(finalClientJar)
+
+	doFirst {
+		finalClientJar.get().asFile.parentFile.mkdirs()
+		args '--client', clientJarFile.absolutePath,
+				'--payload', tasks.named('jar').get().archiveFile.get().asFile.absolutePath,
+				'--output', finalClientJar.get().asFile.absolutePath
+	}
+}
+
+tasks.named('assemble') {
+	dependsOn 'patchClient'
+}
