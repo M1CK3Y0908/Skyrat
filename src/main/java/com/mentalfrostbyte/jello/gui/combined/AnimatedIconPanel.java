@@ -114,16 +114,16 @@ public class AnimatedIconPanel extends CustomGuiScreen implements INestedGuiEven
                         this.setXA(0);
                     }
 
-                    if (this.getXA() + this.getWidthA() > Minecraft.getInstance().getMainWindow().getWidth()) {
-                        this.setXA(Minecraft.getInstance().getMainWindow().getWidth() - this.getWidthA());
+                    if (this.getXA() + this.getWidthA() > Minecraft.getInstance().getWindow().getScreenWidth()) {
+                        this.setXA(Minecraft.getInstance().getWindow().getScreenWidth() - this.getWidthA());
                     }
 
                     if (this.getYA() < 0) {
                         this.setYA(0);
                     }
 
-                    if (this.getYA() + this.getHeightA() > Minecraft.getInstance().getMainWindow().getHeight()) {
-                        this.setYA(Minecraft.getInstance().getMainWindow().getHeight() - this.getHeightA());
+                    if (this.getYA() + this.getHeightA() > Minecraft.getInstance().getWindow().getScreenHeight()) {
+                        this.setYA(Minecraft.getInstance().getWindow().getScreenHeight() - this.getHeightA());
                     }
                 } else {
                     if (this.getXA() < 0) {

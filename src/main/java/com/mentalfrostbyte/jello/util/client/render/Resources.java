@@ -1,15 +1,9 @@
 package com.mentalfrostbyte.jello.util.client.render;
 
-import com.mentalfrostbyte.Client;
-import com.mentalfrostbyte.jello.util.system.network.ImageUtil;
+import com.mentalfrostbyte.jello.migration.SigmaTexture;
 import org.newdawn.slick.TrueTypeFont;
 import org.newdawn.slick.opengl.Texture;
-import org.newdawn.slick.opengl.TextureLoader;
-import org.newdawn.slick.util.BufferedImageUtil;
 
-import javax.imageio.ImageIO;
-import java.awt.*;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -111,59 +105,6 @@ public class Resources {
         public static Texture mgwtPNG = loadTexture("com/mentalfrostbyte/gui/resources/loading/mgwt_translucent.png");
         public static Texture panoramaPNG = createScaledAndProcessedTexture1(
                         "com/mentalfrostbyte/gui/resources/background/panorama5.png", 0.25F, 30);
-        private static Texture mgwtBackgroundPNG = null;
-        private static java.util.Map<String, Texture> mgwtTitleSprites = null;
-        private static java.util.Map<String, Texture> mgwtDialogSprites = null;
-        private static java.util.Map<String, Texture> mgwtCommonSprites = null;
-
-        // Bundled under src/main/resources/assets/minecraft/... so the title screen works on any
-        // install (no hardcoded local path). readInputStream() prepends "assets/minecraft/".
-        private static final String MGWT_ASSETS = "com/mentalfrostbyte/gui/resources/mgwt/";
-
-        public static Texture getMgwtBackgroundPNG() {
-                if (mgwtBackgroundPNG == null) {
-                        mgwtBackgroundPNG = loadTexture(MGWT_ASSETS + "background_ema.png");
-                }
-                return mgwtBackgroundPNG;
-        }
-
-        public static java.util.Map<String, Texture> getMgwtTitleSprites() {
-                if (mgwtTitleSprites == null) {
-                        mgwtTitleSprites = UnitySpriteParser.loadSpritesAsTextures(
-                                        readInputStream(MGWT_ASSETS + "UI_Title.json"),
-                                        readInputStream(MGWT_ASSETS + "UI_Title.png"),
-                                        java.util.Arrays.asList(
-                                                        "Button_NewGame_Normal", "Button_NewGame_Highlighted",
-                                                        "Button_LoadGame_Normal", "Button_LoadGame_Highlighted",
-                                                        "Button_Options_Normal", "Button_Options_Highlighted",
-                                                        "Button_Exit_Normal", "Button_Exit_Highlighted",
-                                                        "Button_Gallery_Normal", "Button_Gallery_Highlighted",
-                                                        "Button_WitchBook_Normal", "Button_WitchBook_Highlighted",
-                                                        "TitleLogo@Ja", "TitleOverlay"));
-                }
-                return mgwtTitleSprites;
-        }
-
-        public static java.util.Map<String, Texture> getMgwtDialogSprites() {
-                if (mgwtDialogSprites == null) {
-                        mgwtDialogSprites = UnitySpriteParser.loadSpritesAsTextures(
-                                        readInputStream(MGWT_ASSETS + "UI_Dialog.json"),
-                                        readInputStream(MGWT_ASSETS + "UI_Dialog.png"),
-                                        java.util.Arrays.asList("DialogBase", "TopFrame", "BottomFrame"));
-                }
-                return mgwtDialogSprites;
-        }
-
-        public static java.util.Map<String, Texture> getMgwtCommonSprites() {
-                if (mgwtCommonSprites == null) {
-                        mgwtCommonSprites = UnitySpriteParser.loadSpritesAsTextures(
-                                        readInputStream(MGWT_ASSETS + "UI_Common.json"),
-                                        readInputStream(MGWT_ASSETS + "UI_Common.png"),
-                                        java.util.Arrays.asList("ButtonBase_Default", "ButtonBase_Highlighted"));
-                }
-                return mgwtCommonSprites;
-        }
-
         public static Texture singlePlayer = loadTexture(
                         "com/mentalfrostbyte/gui/resources/sigma/uglygui/singleplayer.png");
         public static Texture multiplayer = loadTexture(
@@ -247,99 +188,46 @@ public class Resources {
                         .getFont("com/mentalfrostbyte/gui/resources/font/SF-UI-Display-Medium.ttf", 0, 17.0F);
 
         public static Texture loadTexture(String filePath) {
-                try {
-                        String extension = filePath.substring(filePath.lastIndexOf(".") + 1).toUpperCase();
-                        return loadTexture(filePath, extension);
-                } catch (Exception e) {
-                        Client.logger.warn(
-                                        "Unable to load texture {}. Please make sure it is a valid path and has a valid extension.",
-                                        filePath);
-                        throw e;
-                }
-        }
-
-        public static Texture loadExternalTexture(String absolutePath) {
-                try {
-                        return TextureLoader.getTexture("PNG", new java.io.FileInputStream(absolutePath));
-                } catch (IOException e) {
-                        throw new IllegalStateException("Unable to load texture from absolute path " + absolutePath, e);
-                }
+                return new SigmaTexture(safeAssetPath(filePath));
         }
 
         public static Texture loadTexture(String filePath, String fileType) {
-                try {
-                        return TextureLoader.getTexture(fileType, readInputStream(filePath));
-                } catch (IOException e) {
-                        try (InputStream inputStream = readInputStream(filePath)) {
-                                byte[] header = new byte[8];
-                                inputStream.read(header);
-                                StringBuilder headerInfo = new StringBuilder();
-                                for (int value : header) {
-                                        headerInfo.append(" ").append(value);
-                                }
-                                throw new IllegalStateException(
-                                                "Unable to load texture " + filePath + " header: " + headerInfo);
-                        } catch (IOException ex) {
-                                throw new IllegalStateException("Unable to load texture " + filePath, ex);
-                        }
-                }
+                return loadTexture(filePath);
         }
 
         public static InputStream readInputStream(String fileName) {
-                try {
-                        // The file path within the Minecraft assets folder
-                        String assetPath = "assets/minecraft/" + fileName;
-
-                        // Attempt to load the resource directly from the classpath
-                        InputStream resourceStream = Client.class.getClassLoader().getResourceAsStream(assetPath);
-
-                        if (resourceStream != null) {
-                                return resourceStream;
-                        } else {
-                                throw new IllegalStateException("Resource not found: " + assetPath);
-                        }
-                } catch (Exception e) {
-                        throw new IllegalStateException(
-                                        "Unable to load resource " + fileName + ". Error during resource loading.", e);
+                String assetPath = "assets/minecraft/" + fileName;
+                InputStream resourceStream = Resources.class.getClassLoader().getResourceAsStream(assetPath);
+                if (resourceStream != null) {
+                        return resourceStream;
                 }
+                throw new IllegalStateException("Resource not found: " + assetPath);
         }
 
+        /**
+         * The legacy method resized, blurred and colour-corrected a panorama at
+         * class-initialisation time. Runtime texture creation is not available in
+         * the 26.4 extraction path yet, so the source image is returned directly.
+         * The main menu only shows this processed layer at alpha 0 at rest; the
+         * remaining uses will be replaced by baked assets while the panels are
+         * migrated.
+         */
         public static Texture createScaledAndProcessedTexture1(String var0, float var1, int var2) {
-                try {
-                        BufferedImage var5 = ImageIO.read(readInputStream(var0));
-                        BufferedImage var6 = new BufferedImage((int) (var1 * (float) var5.getWidth(null)),
-                                        (int) (var1 * (float) var5.getHeight(null)), 2);
-                        Graphics2D var7 = (Graphics2D) var6.getGraphics();
-                        var7.scale(var1, var1);
-                        var7.drawImage(var5, 0, 0, null);
-                        var7.dispose();
-                        var5 = ImageUtil.applyBlur(var6, var2);
-                        var5 = ImageUtil.adjustImageHSB(var5, 0.0F, 1.3F, -0.35F);
-                        return BufferedImageUtil.getTexture(var0, var5);
-                } catch (IOException var8) {
-                        throw new IllegalStateException(
-                                        "Unable to find " + var0
-                                                        + ". You've probably obfuscated the archive and forgot to transfer the assets or keep package names.");
-                }
+                return loadTexture(var0);
         }
 
         public static Texture createScaledAndProcessedTexture2(String var0, float var1, int var2) {
-                try {
-                        BufferedImage var5 = ImageIO.read(readInputStream(var0));
-                        BufferedImage var6 = new BufferedImage((int) (var1 * (float) var5.getWidth(null)),
-                                        (int) (var1 * (float) var5.getHeight(null)), 2);
-                        Graphics2D var7 = (Graphics2D) var6.getGraphics();
-                        var7.scale(var1, var1);
-                        var7.drawImage(var5, 0, 0, null);
-                        var7.dispose();
-                        var5 = ImageUtil.applyBlur(ImageUtil.addPadding(var6, var2), var2);
-                        var5 = ImageUtil.adjustImageHSB(var5, 0.0F, 1.1F, 0.0F);
-                        return BufferedImageUtil.getTexture(var0, var5);
-                } catch (IOException var8) {
-                        throw new IllegalStateException(
-                                        "Unable to find " + var0
-                                                        + ". You've probably obfuscated the archive and forgot to transfer the assets or keep package names.");
+                return loadTexture(var0);
+        }
+
+        private static String safeAssetPath(String filePath) {
+                if (filePath.endsWith("logo_large@2x.png")) {
+                        return "sigma/textures/ui/legacy/logo_large_2x.png";
                 }
+                if (filePath.endsWith("jello_watermark@2x.png")) {
+                        return "sigma/textures/ui/legacy/jello_watermark_2x.png";
+                }
+                return filePath;
         }
 
 }

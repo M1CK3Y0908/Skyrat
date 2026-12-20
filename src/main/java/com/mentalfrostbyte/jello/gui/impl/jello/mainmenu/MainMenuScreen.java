@@ -1,12 +1,10 @@
 package com.mentalfrostbyte.jello.gui.impl.jello.mainmenu;
 
-import com.mentalfrostbyte.Client;
 import com.mentalfrostbyte.jello.gui.base.animations.Animation;
 import com.mentalfrostbyte.jello.gui.base.elements.impl.FloatingBubble;
 import com.mentalfrostbyte.jello.gui.base.elements.impl.critical.Screen;
 import com.mentalfrostbyte.jello.gui.combined.CustomGuiScreen;
-import com.mentalfrostbyte.jello.gui.combined.impl.LoadingScreen;
-import com.mentalfrostbyte.jello.gui.base.elements.impl.Alert;
+import com.mentalfrostbyte.jello.migration.SigmaGl;
 import com.mentalfrostbyte.jello.util.client.render.theme.ClientColors;
 import com.mentalfrostbyte.jello.util.system.math.MathHelper;
 import com.mentalfrostbyte.jello.util.client.render.ResourceRegistry;
@@ -17,7 +15,6 @@ import org.newdawn.slick.opengl.Texture;
 import com.mentalfrostbyte.jello.util.client.render.FontSizeAdjust;
 import net.minecraft.client.Minecraft;
 import org.apache.commons.lang3.ArrayUtils;
-import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +28,6 @@ public class MainMenuScreen extends Screen {
     private int field20967 = 0;
     private boolean field20968 = true;
     public JelloMainMenu mainMenuScreen;
-    public ChangelogScreen changelogScreen;
     public Animation field20972 = new Animation(200, 200, Animation.Direction.BACKWARDS);
     public Animation animation = new Animation(200, 200, Animation.Direction.BACKWARDS);
     private final Animation field20974 = new Animation(325, 325);
@@ -74,7 +70,6 @@ public class MainMenuScreen extends Screen {
     public static String currentTitle;
     public static String currentMessage;
     public static float field20982;
-    public Alert alert;
 
     public MainMenuScreen() {
         super("Main Screen");
@@ -86,12 +81,13 @@ public class MainMenuScreen extends Screen {
 
         this.field20974.changeDirection(Animation.Direction.BACKWARDS);
         this.field20975.changeDirection(Animation.Direction.BACKWARDS);
-        int var3 = Minecraft.getInstance().getMainWindow().getWidth() * Minecraft.getInstance().getMainWindow().getHeight() / 14000;
+        int var3 = Minecraft.getInstance().getWindow().getScreenWidth()
+                * Minecraft.getInstance().getWindow().getScreenHeight() / 14000;
         Random var4 = new Random();
 
         for (int var5 = 0; var5 < var3; var5++) {
-            int var6 = var4.nextInt(Minecraft.getInstance().getMainWindow().getWidth());
-            int var7 = var4.nextInt(Minecraft.getInstance().getMainWindow().getHeight());
+            int var6 = var4.nextInt(Minecraft.getInstance().getWindow().getScreenWidth());
+            int var7 = var4.nextInt(Minecraft.getInstance().getWindow().getScreenHeight());
             int var8 = 7 + var4.nextInt(5);
             int var9 = (1 + var4.nextInt(4)) * (!var4.nextBoolean() ? 1 : -1);
             int var10 = 1 + var4.nextInt(2);
@@ -99,24 +95,15 @@ public class MainMenuScreen extends Screen {
         }
 
         this.addToList(this.mainMenuScreen = new JelloMainMenu(this, "main", 0, 0, this.widthA, this.heightA));
-        this.addToList(this.changelogScreen = new ChangelogScreen(this, "changelog", 0, 0, this.widthA, this.heightA));
-        this.changelogScreen.setHovered(false);
-        this.changelogScreen.method13294(true);
     }
 
     public void goOut() {
         this.field20972.changeDirection(Animation.Direction.BACKWARDS);
-        this.changelogScreen.setHovered(false);
     }
 
     public void method13341() {
         this.field20972.changeDirection(Animation.Direction.FORWARDS);
         this.animation.changeDirection(Animation.Direction.FORWARDS);
-    }
-
-    public void animateIn() {
-        this.field20972.changeDirection(Animation.Direction.FORWARDS);
-        this.changelogScreen.setHovered(true);
     }
 
     @Override
@@ -151,18 +138,9 @@ public class MainMenuScreen extends Screen {
 
         float deltaX = offsetX - (float) this.field20966;
         float deltaY = (float) (offsetY - this.field20967);
-        if (Minecraft.getInstance().loadingGui != null) {
-            if (offsetX != (float) this.field20966) {
-                this.field20966 = (int) ((float) this.field20966 + deltaX * field20982);
-            }
-
-            if (offsetY != this.field20967) {
-                this.field20967 = (int) ((float) this.field20967 + deltaY * field20982);
-            }
-        } else {
-            this.field20974.changeDirection(Animation.Direction.FORWARDS);
+        this.field20974.changeDirection(Animation.Direction.FORWARDS);
             this.field20975.changeDirection(Animation.Direction.FORWARDS);
-            float parallaxFactor = 0.5F - (float) this.field20967 / (float) Minecraft.getInstance().getMainWindow().getWidth() * -1.0F;
+            float parallaxFactor = 0.5F - (float) this.field20967 / (float) Minecraft.getInstance().getWindow().getScreenWidth() * -1.0F;
             float backgroundOpacity = 1.0F - this.field20974.calcPercent();
             float foregroundOpacity = 1.0F - this.field20975.calcPercent();
 
@@ -187,9 +165,9 @@ public class MainMenuScreen extends Screen {
             );
 
             for (CustomGuiScreen bubble : this.bubbles) {
-                GL11.glPushMatrix();
+                SigmaGl.glPushMatrix();
                 bubble.draw(partialTicks);
-                GL11.glPopMatrix();
+                SigmaGl.glPopMatrix();
             }
 
             RenderUtil.drawImage(
@@ -218,23 +196,10 @@ public class MainMenuScreen extends Screen {
 
             for (CustomGuiScreen object : this.getChildren()) {
                 if (object.isSelfVisible()) {
-                    GL11.glPushMatrix();
-                    if (object instanceof ChangelogScreen) {
-                        if (transitionProgress > 0.0F) {
-                            object.draw(partialTicks);
-                        }
-                    } else {
-                        object.draw(partialTicks * (1.0F - transitionProgress));
-                    }
-
-                    GL11.glPopMatrix();
+                    SigmaGl.glPushMatrix();
+                    object.draw(partialTicks * (1.0F - transitionProgress));
+                    SigmaGl.glPopMatrix();
                 }
-            }
-
-
-            if (foregroundOpacity > 0.0F && Client.getInstance().loading) {
-                LoadingScreen.xd(backgroundOpacity, 1.0F);
-                Client.getInstance().loading = false;
             }
 
             field20982 *= 0.7F;
@@ -269,7 +234,6 @@ public class MainMenuScreen extends Screen {
                         FontSizeAdjust.NEGATE_AND_DIVIDE_BY_2
                 );
             }
-        }
     }
 
     @Override

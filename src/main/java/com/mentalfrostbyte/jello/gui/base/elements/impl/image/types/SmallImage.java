@@ -1,14 +1,12 @@
 package com.mentalfrostbyte.jello.gui.base.elements.impl.image.types;
 
-import com.mentalfrostbyte.Client;
 import com.mentalfrostbyte.jello.gui.base.elements.impl.button.Button;
 import com.mentalfrostbyte.jello.gui.combined.CustomGuiScreen;
-import com.mentalfrostbyte.jello.util.client.render.Resources;
+import com.mentalfrostbyte.jello.migration.SigmaGl;
 import com.mentalfrostbyte.jello.util.client.render.theme.ClientColors;
 import com.mentalfrostbyte.jello.util.client.render.theme.ColorHelper;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil2;
-import org.lwjgl.opengl.GL11;
 import org.newdawn.slick.TrueTypeFont;
 import org.newdawn.slick.opengl.Texture;
 
@@ -46,10 +44,6 @@ public class SmallImage extends Button {
 
     @Override
     public void draw(float partialTicks) {
-        if (this.texture.equals(Resources.optionsPNG1) && Client.getInstance().notificationManager.isRenderingNotification()) {
-            return;
-        }
-
         float var4 = !this.isHovered() ? 0.3F : (!this.method13216() ? (!this.method13212() ? Math.max(partialTicks * this.field20584, 0.0F) : 1.5F) : 0.0F);
         RenderUtil.drawImage(
                 (float) this.getXA(),
@@ -74,8 +68,8 @@ public class SmallImage extends Button {
             );
         }
 
-        GL11.glPushMatrix();
+        SigmaGl.glPushMatrix();
         super.drawChildren(partialTicks);
-        GL11.glPopMatrix();
+        SigmaGl.glPopMatrix();
     }
 }

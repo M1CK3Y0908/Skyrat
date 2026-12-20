@@ -8,7 +8,6 @@ import com.mentalfrostbyte.jello.util.client.render.theme.ClientColors;
 import com.mentalfrostbyte.jello.util.client.render.theme.ColorHelper;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil2;
-import org.lwjgl.opengl.GL11;
 import org.newdawn.slick.TrueTypeFont;
 
 public class Text extends AnimatedIconPanel {
@@ -33,7 +32,6 @@ public class Text extends AnimatedIconPanel {
     @Override
     public void draw(float partialTicks) {
         if (this.shadow) {
-            GL11.glAlphaFunc(518, 0.01F);
             RenderUtil.drawString(
                     ResourceRegistry.JelloLightFont18_1,
                     (float) this.getXA(),
@@ -41,7 +39,6 @@ public class Text extends AnimatedIconPanel {
                     this.getText(),
                     RenderUtil2.applyAlpha(ClientColors.DEEP_TEAL.getColor(), partialTicks)
             );
-            GL11.glAlphaFunc(519, 0.0F);
         }
 
         if (this.text != null) {

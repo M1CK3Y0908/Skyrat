@@ -3,13 +3,13 @@ package com.mentalfrostbyte.jello.gui.impl.jello.mainmenu;
 import com.mentalfrostbyte.jello.gui.base.animations.Animation;
 import com.mentalfrostbyte.jello.gui.base.elements.impl.image.types.SmallImage;
 import com.mentalfrostbyte.jello.gui.combined.CustomGuiScreen;
+import com.mentalfrostbyte.jello.migration.SigmaGl;
 import com.mentalfrostbyte.jello.util.client.render.Resources;
 import com.mentalfrostbyte.jello.util.client.render.theme.ClientColors;
 import com.mentalfrostbyte.jello.util.client.render.theme.ColorHelper;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil2;
 import com.mentalfrostbyte.jello.util.system.math.SmoothInterpolator;
-import org.lwjgl.opengl.GL11;
 import org.newdawn.slick.TrueTypeFont;
 import org.newdawn.slick.opengl.Texture;
 
@@ -105,13 +105,13 @@ public class MainMenuButton extends SmallImage {
         TrueTypeFont font = this.getFont();
         float var13 = 0.8F + var5 * 0.2F;
         if (var5 > 0.0F) {
-            GL11.glPushMatrix();
+            SigmaGl.glPushMatrix();
             String var14 = this.getText() != null ? this.getText() : this.name;
-            GL11.glTranslatef(
+            SigmaGl.glTranslatef(
                     (float) (this.getXA() + this.getWidthA() / 2 - font.getWidth(var14) / 2), (float) (this.getYA() + this.getHeightA() - 40), 0.0F
             );
-            GL11.glScalef(var13, var13, var13);
-            GL11.glAlphaFunc(519, 0.0F);
+            SigmaGl.glScalef(var13, var13, var13);
+            SigmaGl.glAlphaFunc(519, 0.0F);
             RenderUtil.drawImage(
                     (1.0F - var13) * (float) font.getWidth(var14) / 2.0F + 1.0F - (float) font.getWidth(var14) / 2.0F,
                     (float) font.getHeight(var14) / 3.0F,
@@ -127,7 +127,7 @@ public class MainMenuButton extends SmallImage {
                     var14,
                     RenderUtil2.applyAlpha(this.getTextColor().getPrimaryColor(), var5 * 0.6F * partialTicks)
             );
-            GL11.glPopMatrix();
+            SigmaGl.glPopMatrix();
         }
 
         super.drawChildren(partialTicks);

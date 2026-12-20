@@ -184,10 +184,16 @@ public final class SigmaUi {
 
 	/** Filled circle; {@code radius} is a radius, not a diameter. */
 	public static void circle(GuiGraphicsExtractor graphics, float centerX, float centerY, float radius, int color) {
-		if (radius <= 0.0F || ((color >>> 24) & 0xFF) == 0) {
+		ellipse(graphics, centerX, centerY, radius, radius, color);
+	}
+
+	/** Filled ellipse with independent horizontal and vertical radii. */
+	public static void ellipse(GuiGraphicsExtractor graphics, float centerX, float centerY, float radiusX,
+			float radiusY, int color) {
+		if (graphics == null || radiusX <= 0.0F || radiusY <= 0.0F || ((color >>> 24) & 0xFF) == 0) {
 			return;
 		}
-		blit(graphics, CIRCLE_MASK, centerX - radius, centerY - radius, radius * 2.0F, radius * 2.0F, color);
+		blit(graphics, CIRCLE_MASK, centerX - radiusX, centerY - radiusY, radiusX * 2.0F, radiusY * 2.0F, color);
 	}
 
 	/**

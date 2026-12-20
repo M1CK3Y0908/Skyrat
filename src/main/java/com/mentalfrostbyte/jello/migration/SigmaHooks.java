@@ -10,15 +10,17 @@ import org.slf4j.LoggerFactory;
 /**
  * Entry points injected into the official 26.4.1 client by tools/patcher.
  *
- * <p>This is the bootstrap for the visual-only Sigma client. The legacy Sigma
- * screens are still being migrated; the title-screen handoff is currently
- * available behind a developer flag while the retained GUI classes are ported.</p>
+ * <p>This is the bootstrap for the visual-only Sigma client. The injected title
+ * hook hands the vanilla title screen over to the retained Sigma main menu via
+ * {@link SigmaMenuHostScreen}; the remaining visual screens are still being
+ * migrated.</p>
  */
 public final class SigmaHooks {
 	private static final Logger LOGGER = LoggerFactory.getLogger("SigmaMigration");
 	private static boolean titleScreenPending;
 	private static boolean titleSeen;
 	private static boolean tickSeen;
+	private static int debugTicks;
 
 	private SigmaHooks() {
 	}
@@ -27,23 +29,26 @@ public final class SigmaHooks {
 		titleScreenPending = true;
 		if (!titleSeen) {
 			titleSeen = true;
-			LOGGER.info("[Sigma] TitleScreen hook reached; legacy visual screen port is pending");
+			LOGGER.info("[Sigma] TitleScreen hook reached; opening migrated main menu");
 		}
 	}
 
 	public static void onClientTick(Minecraft minecraft) {
 		if (!tickSeen) {
 			tickSeen = true;
-			LOGGER.info("[Sigma] Minecraft tick hook active (26.4.1 direct client scaffold)");
+			LOGGER.info("[Sigma] 26.4 direct client hooks active");
 		}
 		if (titleScreenPending) {
 			Screen screen = minecraft.gui.screen();
 			if (screen instanceof TitleScreen) {
 				titleScreenPending = false;
-				if (Boolean.getBoolean("sigma.migration.preview")) {
-					minecraft.gui.setScreen(new SigmaPreviewScreen());
-				}
+				minecraft.gui.setScreen(new SigmaMenuHostScreen());
 			}
+		}
+		if (Boolean.getBoolean("sigma.migration.debug") && ++debugTicks % 20 == 0) {
+			Screen screen = minecraft.gui.screen();
+			LOGGER.info("[SigmaDebug] screen={} clientTicks={}", screen == null ? "null" : screen.getClass().getName(),
+					debugTicks);
 		}
 	}
 

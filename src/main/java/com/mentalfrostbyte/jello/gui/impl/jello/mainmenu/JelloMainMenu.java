@@ -2,30 +2,21 @@ package com.mentalfrostbyte.jello.gui.impl.jello.mainmenu;
 
 import com.mentalfrostbyte.Client;
 import com.mentalfrostbyte.jello.gui.base.elements.impl.button.Button;
-import com.mentalfrostbyte.jello.gui.base.elements.impl.critical.Screen;
-import com.mentalfrostbyte.jello.gui.combined.CustomGuiScreen;
-import com.mentalfrostbyte.jello.gui.combined.impl.SwitchScreen;
-import com.mentalfrostbyte.jello.gui.impl.jello.altmanager.AltManagerScreen;
-import com.mentalfrostbyte.jello.gui.impl.jello.viamcp.JelloPortalScreen;
 import com.mentalfrostbyte.jello.gui.base.elements.impl.Text;
 import com.mentalfrostbyte.jello.gui.base.elements.impl.button.types.TextButton;
-import com.mentalfrostbyte.jello.managers.GuiManager;
+import com.mentalfrostbyte.jello.gui.combined.CustomGuiScreen;
 import com.mentalfrostbyte.jello.util.client.render.ResourceRegistry;
 import com.mentalfrostbyte.jello.util.client.render.Resources;
 import com.mentalfrostbyte.jello.util.client.render.theme.ClientColors;
 import com.mentalfrostbyte.jello.util.client.render.theme.ColorHelper;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil2;
-import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
-import de.florianmichael.viamcp.protocolinfo.ProtocolInfo;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.OptionsScreen;
-import net.minecraft.client.gui.screen.WorldSelectionScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import org.newdawn.slick.TrueTypeFont;
 import org.newdawn.slick.opengl.Texture;
-
-import java.util.Comparator;
-import java.util.List;
 
 public class JelloMainMenu extends CustomGuiScreen {
     private final Button singleplayerButton;
@@ -46,16 +37,7 @@ public class JelloMainMenu extends CustomGuiScreen {
         TrueTypeFont font = ResourceRegistry.JelloLightFont20;
         int var17 = 0;
         String prod = "© Sigma Prod";
-        StringBuilder clientInfo = new StringBuilder().append("Jello for Sigma ");
-        List<ProtocolVersion> sorted = ProtocolInfo.
-                PROTOCOL_INFOS
-                .stream()
-                .sorted(Comparator.comparing(ProtocolInfo::protocolVersion))
-                .map(ProtocolInfo::protocolVersion)
-                .toList();
-        String oldestVersion = sorted.get(0).getIncludedVersions().stream().toList().get(0);
-        List<String> newestIncludedVersions = sorted.get(sorted.size() - 1).getIncludedVersions().stream().toList();
-        String newestVersion = newestIncludedVersions.get(newestIncludedVersions.size() - 1);
+        String version = "Jello for Sigma " + Client.FULL_VERSION + "  -  26.4.1";
         this.addToList(
                 this.singleplayerButton = new MainMenuButton(
                         this,
@@ -68,7 +50,6 @@ public class JelloMainMenu extends CustomGuiScreen {
                         new ColorHelper(ClientColors.LIGHT_GREYISH_BLUE.getColor(), ClientColors.DEEP_TEAL.getColor())
                 )
         );
-        String version = clientInfo.append(Client.FULL_VERSION).append("  -  ").append(oldestVersion).append(" to ").append(newestVersion).toString();
         this.addToList(
                 this.multiplayerButton = new MainMenuButton(
                         this,
@@ -118,23 +99,33 @@ public class JelloMainMenu extends CustomGuiScreen {
             new Thread(() -> {
                 try {
                     Thread.sleep(2000L);
-                    Minecraft.getInstance().shutdown();
-                } catch (InterruptedException e) {
-                    Minecraft.getInstance().shutdown();
+                } catch (InterruptedException ignored) {
                 }
-            }).start();
+                Minecraft.getInstance().execute(() -> Minecraft.getInstance().stop());
+            }, "Sigma-Quit").start();
         });
-        this.changelogButton.onClick((var1x, var2x) -> ((MainMenuScreen) this.getParent()).animateIn());
-        this.switchButton.onClick((var1x, var2x) -> this.displayScreen(new SwitchScreen()));
-        this.singleplayerButton.onClick((var1x, var2x) -> this.displayGUI(new WorldSelectionScreen(Minecraft.getInstance().currentScreen)));
-        this.multiplayerButton.onClick((var1x, var2x) -> this.displayGUI(new JelloPortalScreen(Minecraft.getInstance().currentScreen)));
-        this.optionsButton.onClick((var1x, var2x) -> this.displayGUI(new OptionsScreen(Minecraft.getInstance().currentScreen, Minecraft.getInstance().gameSettings)));
-        this.altManagerButton.onClick((var1x, var2x) -> this.displayScreen(new AltManagerScreen()));
-        this.realmsButton.onClick((var1x, var2x) -> this.method13443());
-    }
-
-    public void method13443() {
-        this.playClickSound();
+        this.singleplayerButton.onClick((var1x, var2x) -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.gui.setScreen(new SelectWorldScreen(minecraft.gui.screen()));
+        });
+        this.multiplayerButton.onClick((var1x, var2x) -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.gui.setScreen(new JoinMultiplayerScreen(minecraft.gui.screen()));
+        });
+        this.optionsButton.onClick((var1x, var2x) -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.gui.setScreen(new OptionsScreen(minecraft.gui.screen(), minecraft.options));
+        });
+        // Alt Manager, Switch, Realms and Changelog remain visual placeholders
+        // until their retained screens are migrated.
+        this.changelogButton.onClick((var1x, var2x) -> {
+        });
+        this.switchButton.onClick((var1x, var2x) -> {
+        });
+        this.altManagerButton.onClick((var1x, var2x) -> {
+        });
+        this.realmsButton.onClick((var1x, var2x) -> {
+        });
     }
 
     @Override
@@ -143,9 +134,6 @@ public class JelloMainMenu extends CustomGuiScreen {
         Texture largeLogo = Resources.logoLargePNG;
         int imageWidth = largeLogo.getImageWidth();
         int imageHeight = largeLogo.getImageHeight();
-        if (GuiManager.scaleFactor > 1.0F) {
-            largeLogo = Resources.logoLarge2xPNG;
-        }
 
         RenderUtil.drawImage(
                 (float) (this.getWidthA() / 2 - imageWidth / 2),
@@ -165,20 +153,6 @@ public class JelloMainMenu extends CustomGuiScreen {
         this.changelogButton.setXA(var6 + 0);
         this.quitButton.setXA(var5 + 0);
         super.updatePanelDimensions(newHeight, newWidth);
-    }
-
-    public void playClickSound() {
-        Client.getInstance().soundManager.play("clicksound");
-    }
-
-    public void displayGUI(net.minecraft.client.gui.screen.Screen var1) {
-        Minecraft.getInstance().displayGuiScreen(var1);
-        this.playClickSound();
-    }
-
-    public void displayScreen(Screen var1) {
-        Client.getInstance().guiManager.handleScreen(var1);
-        this.playClickSound();
     }
 
     private int method13447(int var1) {

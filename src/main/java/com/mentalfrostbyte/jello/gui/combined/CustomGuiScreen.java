@@ -3,18 +3,15 @@ package com.mentalfrostbyte.jello.gui.combined;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.mentalfrostbyte.Client;
 import com.mentalfrostbyte.jello.gui.base.interfaces.Class7261;
 import com.mentalfrostbyte.jello.gui.base.interfaces.IGuiEventListener;
 import com.mentalfrostbyte.jello.gui.base.interfaces.IWidthSetter;
-import com.mentalfrostbyte.jello.gui.impl.jello.buttons.ScrollableContentPanel;
-import com.mentalfrostbyte.jello.gui.impl.jello.buttons.TextField;
-import com.mentalfrostbyte.jello.util.client.render.theme.ColorHelper;
+import com.mentalfrostbyte.jello.migration.SigmaRenderContext;
 import com.mentalfrostbyte.jello.util.client.render.ResourceRegistry;
+import com.mentalfrostbyte.jello.util.client.render.theme.ColorHelper;
 import com.mentalfrostbyte.jello.util.system.other.GsonUtil;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.newdawn.slick.TrueTypeFont;
-import com.mojang.blaze3d.platform.GlStateManager;
-import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.ConcurrentModificationException;
@@ -207,13 +204,22 @@ public class CustomGuiScreen implements IGuiEventListener {
     }
 
     public void method13224() {
-        GL11.glTranslatef((float) (this.getXA() + this.getWidthA() / 2), (float) (this.getYA() + this.getHeightA() / 2), 0.0F);
-        GL11.glScalef(this.method13273(), this.method13275(), 0.0F);
-        GL11.glTranslatef((float) (-this.getXA() - this.getWidthA() / 2), (float) (-this.getYA() - this.getHeightA() / 2), 0.0F);
+        GuiGraphicsExtractor graphics = SigmaRenderContext.graphicsOrNull();
+        if (graphics == null) {
+            return;
+        }
+        graphics.pose().translate(this.getXA() + this.getWidthA() / 2.0F,
+                this.getYA() + this.getHeightA() / 2.0F);
+        graphics.pose().scale(this.method13273(), this.method13275());
+        graphics.pose().translate(-this.getXA() - this.getWidthA() / 2.0F,
+                -this.getYA() - this.getHeightA() / 2.0F);
     }
 
     public void method13225() {
-        GL11.glTranslatef((float) this.method13280(), (float) this.method13282(), 0.0F);
+        GuiGraphicsExtractor graphics = SigmaRenderContext.graphicsOrNull();
+        if (graphics != null) {
+            graphics.pose().translate(this.method13280(), this.method13282());
+        }
     }
 
     public void draw(float partialTicks) {
@@ -221,25 +227,23 @@ public class CustomGuiScreen implements IGuiEventListener {
     }
 
     public final void drawChildren(float partialTicks) {
-        GlStateManager.enableAlphaTest();
-        GL11.glAlphaFunc(519, 0.0F);
-        GL11.glTranslatef((float) this.getXA(), (float) this.getYA(), 0.0F);
+        GuiGraphicsExtractor graphics = SigmaRenderContext.graphicsOrNull();
+        if (graphics == null) {
+            return;
+        }
+        graphics.pose().translate(this.getXA(), this.getYA());
 
         for (CustomGuiScreen child : this.children) {
             if (child.isSelfVisible()) {
-                GL11.glPushMatrix();
+                graphics.pose().pushMatrix();
                 child.draw(partialTicks);
-                GL11.glPopMatrix();
+                graphics.pose().popMatrix();
             }
         }
     }
 
     public boolean method13227() {
         for (CustomGuiScreen var4 : this.getChildren()) {
-            if (var4 instanceof TextField && var4.focused) {
-                return true;
-            }
-
             if (var4.method13227()) {
                 return true;
             }
@@ -284,12 +288,7 @@ public class CustomGuiScreen implements IGuiEventListener {
 
         for (int var7 = this.children.size() - 1; var7 >= 0; var7--) {
             CustomGuiScreen var8 = this.children.get(var7);
-            boolean var9 = var8.getParent() != null
-                    && var8.getParent() instanceof ScrollableContentPanel
-                    && var8.getParent().method13114(mouseX, mouseY)
-                    && var8.getParent().isSelfVisible()
-                    && var8.getParent().isHovered();
-            if (var6 || !var8.isHovered() || !var8.isSelfVisible() || !var8.method13114(mouseX, mouseY) && !var9) {
+            if (var6 || !var8.isHovered() || !var8.isSelfVisible() || !var8.method13114(mouseX, mouseY)) {
                 var8.setFocused(false);
                 if (var8 != null) {
                     for (CustomGuiScreen var12 : var8.getChildren()) {
@@ -298,7 +297,7 @@ public class CustomGuiScreen implements IGuiEventListener {
                 }
             } else {
                 var8.onClick(mouseX, mouseY, mouseButton);
-                var6 = !var9;
+                var6 = true;
             }
         }
 
