@@ -6,8 +6,7 @@
   "client": [
     "FontManagerMixin",
     "FontTextureMixin",
-    "TrueTypeGlyphMixin",
-    "TrueTypeGlyphProviderMixin"
+    "TrueTypeGlyphProviderDefinitionMixin"
   ],
   "injectors": {
     "defaultRequire": 0

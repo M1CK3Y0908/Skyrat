@@ -12,13 +12,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
- * SigmaClient's Jello UI uses Slick {@code TrueTypeFont}s whose textures are
- * sampled with {@code GL_LINEAR}. SkyRat's Jello font atlases therefore use
- * linear filtering too, while all other Minecraft font atlases (including the
- * global {@code minecraft:default} font) keep the vanilla nearest-neighbour
- * sampler. The Jello providers are baked with 2x supersampling so the linear
- * minification has real coverage gradients to interpolate instead of jagged
- * 1:1 edges.
+ * SkyRat's ModernUI-style text path uses linear filtering for the SkyRat
+ * Jello font atlases and for the global {@code minecraft:default} font.
+ * Other Minecraft font sets keep the vanilla nearest-neighbour sampler. The
+ * Helvetica providers are rasterized with Java2D/AWT at an oversampled size so
+ * linear minification has real coverage gradients to interpolate.
  */
 @Mixin(FontTexture.class)
 public abstract class FontTextureMixin {
@@ -35,9 +33,11 @@ public abstract class FontTextureMixin {
 			index = 0)
 	private FilterMode skyrat$useLinearFilteringForJelloFonts(FilterMode original) {
 		Identifier id = this.textureId;
-		if (id != null && id.getNamespace().equals("skyrat")) {
-			return FilterMode.LINEAR;
+		if (id == null) {
+			return original;
 		}
-		return original;
+		boolean modernUiFont = id.getNamespace().equals("skyrat")
+				|| (id.getNamespace().equals("minecraft") && id.getPath().startsWith("default/"));
+		return modernUiFont ? FilterMode.LINEAR : original;
 	}
 }

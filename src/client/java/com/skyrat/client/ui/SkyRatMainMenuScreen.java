@@ -279,8 +279,18 @@ public final class SkyRatMainMenuScreen extends Screen {
 	}
 
 	private void drawShadowedText(GuiGraphicsExtractor graphics, String text, float x, float y, float alpha) {
-		UiFont.text(graphics, this.minecraft, UiFont.LIGHT_20, text, x + 1.0F, y + 1.0F,
-				Ui.applyAlpha(Ui.DEEP_TEAL, alpha * 0.55F));
+		// ModernUI-style soft shadow: accumulate a small Gaussian-like footprint
+		// around the glyphs instead of drawing a single hard offset copy. The text
+		// itself follows the ModernUI-style AWT glyph path (see AwtGlyphProvider).
+		for (int ox = -2; ox <= 2; ox++) {
+			for (int oy = -2; oy <= 2; oy++) {
+				UiFont.text(graphics, this.minecraft, UiFont.LIGHT_20, text, x + ox, y + oy,
+						Ui.applyAlpha(Ui.DEEP_TEAL, alpha * 0.012F));
+			}
+		}
+		// Keep the glyphs in a later GUI stratum so the accumulated shadow
+		// cannot be sorted over the foreground text.
+		graphics.nextStratum();
 		UiFont.text(graphics, this.minecraft, UiFont.LIGHT_20, text, x, y,
 				Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE, alpha));
 	}
