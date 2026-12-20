@@ -25,12 +25,15 @@ The previous Fabric-based SkyRat mod is preserved in git history; `main` now car
 The old Sigma 1.16.4 loading screen is retained as the startup and resource-reload overlay:
 
 - The original `LoadingScreen` draw path was migrated: the blurred loading background, 75% dark
-  overlay, centered 455x78 wordmark and rounded progress bar keep the legacy geometry and colours.
-  The retained `LoadingScreen.xd` is called from `LoadingOverlay.extractRenderState` and draws above
-  the vanilla Mojang overlay; `LoadingOverlay` continues to own the reload/fade lifecycle.
-- The wordmark is now **SKYRAT PROD** instead of SIGMA PROD. The loading background and logo use the
-  original 1.16.4 art; the background's old runtime blur is baked into
-  `loading/back_loading.png` by `tools/loading-art/LoadingArtGenerator.java`.
+  overlay, rounded progress bar and centered wordmark keep the legacy geometry and colours. The
+  retained `LoadingScreen.xd` is called from `LoadingOverlay.extractRenderState` and draws above the
+  vanilla Mojang overlay; `LoadingOverlay` continues to own the reload/fade lifecycle.
+- The wordmark is now **SKYRAT PROD** instead of SIGMA PROD. SKYRAT uses the original SF UI Display
+  Medium face at the original 210px size; a longer word is not squeezed into the old SIGMA width.
+  The loading screen keeps the logo's original 78px display height and lets the wordmark and progress
+  bar grow to its natural aspect ratio (521 design pixels instead of 455).
+- The loading background and PROD mark use the original 1.16.4 art. The background's old runtime blur
+  is baked into `loading/back_loading.png` by `tools/loading-art/LoadingArtGenerator.java`.
 - The loading textures are registered early through 26.4 texture providers so they are available
   before the initial resource reload completes. Startup loading, progress updates, the transition to
   the SKYRAT main menu and the final menu were exercised on 26.4.1.

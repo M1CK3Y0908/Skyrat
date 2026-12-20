@@ -18,8 +18,10 @@ import org.newdawn.slick.opengl.Texture;
  *
  * <p>The background is the old processed/blurred {@code loading/back.png}, now
  * baked to {@code loading/back_loading.png}; the old runtime AWT blur is
- * reproduced by {@code tools/loading-art/LoadingArtGenerator.java}. The logo is
- * the original 910x156 wordmark with SKYRAT in place of SIGMA.</p>
+ * reproduced by {@code tools/loading-art/LoadingArtGenerator.java}. The logo
+ * uses the original Sigma artwork with SKYRAT in place of SIGMA, rendered at the
+ * original font size and natural width (the canvas grows; the display height
+ * stays 78 design pixels, so the font scale is unchanged).</p>
  */
 public final class LoadingScreen {
 	public static Texture sigmaLogo;
@@ -67,8 +69,17 @@ public final class LoadingScreen {
 				SigmaUi.applyAlpha(0xFFFFFFFF, bgOpacity));
 		graphics.fill(0, 0, width, height, SigmaUi.applyAlpha(0x000000, 0.75F));
 
-		int logoWidth = 455;
+		// The original 455x78 placement assumes the 910x156 SIGMA wordmark.
+		// SKYRAT is drawn at the same font size but has a longer natural width,
+		// so compute the display width from the texture aspect ratio and let the
+		// wordmark and its progress bar grow without squeezing the glyphs.
 		int logoHeight = 78;
+		int logoWidth = 455;
+		int imageWidth = sigmaLogo.getImageWidth();
+		int imageHeight = sigmaLogo.getImageHeight();
+		if (imageWidth > 0 && imageHeight > 0) {
+			logoWidth = Math.max(1, Math.round(logoHeight * (float) imageWidth / (float) imageHeight));
+		}
 		int logoX = (width - logoWidth) / 2;
 		int logoY = Math.round((height - logoHeight) / 2 - 14.0F * bgOpacity);
 		float op = Math.max(0.0F, bgOpacity);

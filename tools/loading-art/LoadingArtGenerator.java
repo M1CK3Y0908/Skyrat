@@ -20,7 +20,13 @@ import java.nio.file.Path;
  * cannot run that legacy Slick texture path, so this tool bakes the processed
  * background into {@code loading/back_loading.png}. It also replaces the
  * {@code SIGMA} word in the old logo with {@code SKYRAT}, keeping the original
- * PROD mark untouched and the old 910x156 wordmark dimensions.</p>
+ * PROD mark untouched.</p>
+ *
+ * <p>SKYRAT is rasterised with the same font and the same 210px size as the
+ * original SIGMA word (SF UI Display Medium) and is <em>not</em> horizontally
+ * compressed. The logo canvas grows to the right to fit the natural-width
+ * word; its height stays 156px, so the loading screen keeps the original font
+ * scale when drawing the logo at 78px high.</p>
  *
  * <p>Run from the repository root with JDK 25:</p>
  * <pre>java tools/loading-art/LoadingArtGenerator.java</pre>
@@ -30,16 +36,14 @@ public final class LoadingArtGenerator {
     private static final Path FONT_FILE = RESOURCES.resolve("font/SF-UI-Display-Medium.ttf");
     private static final Path BACK_PNG = RESOURCES.resolve("loading/back.png");
     private static final Path BACK_LOADING_PNG = RESOURCES.resolve("loading/back_loading.png");
+    private static final Path LOGO_SOURCE_PNG = Path.of("tools/loading-art/sigma-logo-source.png");
     private static final Path LOGO_PNG = RESOURCES.resolve("sigma/logo.png");
 
-    // Dimensions of the original 1.16.4 loading wordmark.
-    private static final int LOGO_WIDTH = 910;
-    private static final int LOGO_HEIGHT = 156;
-    private static final int BIG_TEXT_LEFT = 11;
-    private static final int BIG_TEXT_TOP = 0;
-    private static final int BIG_TEXT_WIDTH = 640;
-    private static final int BIG_TEXT_HEIGHT = 156;
-    private static final int PROD_LEFT = 652;
+    /** Font size in pixels of the original SIGMA word in the 910x156 logo. */
+    private static final float BIG_FONT_SIZE = 210.0F;
+    private static final float SUPERSAMPLE = 2.0F;
+    /** The original SIGMA wordmark ends before this column; PROD starts after it. */
+    private static final int ORIGINAL_BIG_SPLIT_X = 652;
 
     private LoadingArtGenerator() {
     }
@@ -74,18 +78,48 @@ public final class LoadingArtGenerator {
     }
 
     private static void generateLogo() throws Exception {
-        BufferedImage original = ImageIO.read(LOGO_PNG.toFile());
+        BufferedImage original = ImageIO.read(LOGO_SOURCE_PNG.toFile());
         if (original == null) {
-            throw new IllegalStateException("Unable to read " + LOGO_PNG);
+            throw new IllegalStateException("Unable to read " + LOGO_SOURCE_PNG);
+        }
+        int oldBigMinX = original.getWidth();
+        int oldBigMinY = original.getHeight();
+        int oldBigMaxX = -1;
+        int oldBigMaxY = -1;
+        int oldProdMinX = original.getWidth();
+        int oldProdMinY = original.getHeight();
+        int oldProdMaxX = -1;
+        int oldProdMaxY = -1;
+        for (int y = 0; y < original.getHeight(); y++) {
+            for (int x = 0; x < original.getWidth(); x++) {
+                if ((original.getRGB(x, y) >>> 24) == 0) {
+                    continue;
+                }
+                if (x < ORIGINAL_BIG_SPLIT_X) {
+                    oldBigMinX = Math.min(oldBigMinX, x);
+                    oldBigMinY = Math.min(oldBigMinY, y);
+                    oldBigMaxX = Math.max(oldBigMaxX, x);
+                    oldBigMaxY = Math.max(oldBigMaxY, y);
+                } else {
+                    oldProdMinX = Math.min(oldProdMinX, x);
+                    oldProdMinY = Math.min(oldProdMinY, y);
+                    oldProdMaxX = Math.max(oldProdMaxX, x);
+                    oldProdMaxY = Math.max(oldProdMaxY, y);
+                }
+            }
+        }
+        if (oldBigMaxX < oldBigMinX || oldProdMaxX < oldProdMinX) {
+            throw new IllegalStateException("Could not find SIGMA/PROD regions in " + LOGO_SOURCE_PNG);
         }
 
         Font baseFont;
         try (InputStream input = Files.newInputStream(FONT_FILE)) {
             baseFont = Font.createFont(Font.TRUETYPE_FONT, input);
         }
-        // The original wordmark matches SF UI Display Medium at 210px: this is
-        // the size whose AWT/PIL "SIGMA" advance is the original 641px.
-        Font bigFont = baseFont.deriveFont(420.0F);
+        // SF UI Display Medium at 210px is the face/size of the original SIGMA
+        // word. Render at 2x and downsample uniformly so the final glyphs are
+        // 210px high with the same stroke and proportions, not condensed.
+        Font bigFont = baseFont.deriveFont(BIG_FONT_SIZE * SUPERSAMPLE);
         BufferedImage rendered = new BufferedImage(2600, 700, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = rendered.createGraphics();
         configure(graphics);
@@ -113,32 +147,46 @@ public final class LoadingArtGenerator {
             throw new IllegalStateException("Could not rasterise SKYRAT logo text");
         }
         BufferedImage cropped = rendered.getSubimage(minX, minY, maxX - minX + 1, maxY - minY + 1);
-
-        // Fit the longer SKYRAT word into the exact rectangle occupied by the
-        // old SIGMA word. This keeps the rest of the 910x156 mark and its
-        // loading-screen placement unchanged; only the word is condensed.
-        BufferedImage condensed = new BufferedImage(BIG_TEXT_WIDTH, BIG_TEXT_HEIGHT, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D fit = condensed.createGraphics();
+        int naturalWidth = Math.round(cropped.getWidth() / SUPERSAMPLE);
+        int naturalHeight = Math.round(cropped.getHeight() / SUPERSAMPLE);
+        BufferedImage natural = new BufferedImage(naturalWidth, naturalHeight, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D fit = natural.createGraphics();
         configure(fit);
         fit.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-        fit.drawImage(cropped, 0, 0, BIG_TEXT_WIDTH, BIG_TEXT_HEIGHT, null);
+        fit.drawImage(cropped, 0, 0, naturalWidth, naturalHeight, null);
         fit.dispose();
 
-        BufferedImage result = new BufferedImage(LOGO_WIDTH, LOGO_HEIGHT, BufferedImage.TYPE_INT_ARGB);
-        // Keep the original PROD mark pixel-for-pixel.
-        for (int y = 0; y < LOGO_HEIGHT; y++) {
-            for (int x = PROD_LEFT; x < LOGO_WIDTH; x++) {
-                result.setRGB(x, y, original.getRGB(x, y));
+        // Keep the original outer margins, the original gap between the big
+        // word and PROD, and the original PROD pixels. The canvas grows to the
+        // right to accommodate the natural-width SKYRAT word.
+        int leftMargin = oldBigMinX;
+        int gap = oldProdMinX - (oldBigMaxX + 1);
+        int rightMargin = original.getWidth() - (oldProdMaxX + 1);
+        int prodWidth = oldProdMaxX - oldProdMinX + 1;
+        int newProdLeft = leftMargin + naturalWidth + gap;
+        int newWidth = newProdLeft + prodWidth + rightMargin;
+        if ((newWidth & 1) != 0) {
+            newWidth++;
+        }
+        int newHeight = original.getHeight();
+        int bigTop = oldBigMinY + Math.max(0, (oldBigMaxY - oldBigMinY + 1 - naturalHeight) / 2);
+
+        BufferedImage result = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_ARGB);
+        for (int y = oldProdMinY; y <= oldProdMaxY; y++) {
+            for (int x = oldProdMinX; x <= oldProdMaxX; x++) {
+                result.setRGB(newProdLeft + (x - oldProdMinX), y, original.getRGB(x, y));
             }
         }
         Graphics2D compose = result.createGraphics();
         compose.setComposite(java.awt.AlphaComposite.SrcOver);
-        compose.drawImage(condensed, BIG_TEXT_LEFT, BIG_TEXT_TOP, null);
+        compose.drawImage(natural, leftMargin, bigTop, null);
         compose.dispose();
 
         ImageIO.write(result, "png", LOGO_PNG.toFile());
-        System.out.printf("logo %s (%dx%d; SKYRAT source ink %dx%d)%n", LOGO_PNG, result.getWidth(), result.getHeight(),
-                cropped.getWidth(), cropped.getHeight());
+        System.out.printf(
+                "logo %s (%dx%d; SKYRAT natural %dx%d at %.0fpx, top=%d; PROD kept at %dx%d)%n",
+                LOGO_PNG, result.getWidth(), result.getHeight(), naturalWidth, naturalHeight, BIG_FONT_SIZE, bigTop,
+                prodWidth, oldProdMaxY - oldProdMinY + 1);
     }
 
     private static void configure(Graphics2D graphics) {

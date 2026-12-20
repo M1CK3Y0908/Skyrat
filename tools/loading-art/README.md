@@ -8,9 +8,12 @@ replaced with SKYRAT:
 - `back.png` is scaled to 25%, padded by 25px, Gaussian-blurred with the legacy
   kernel and saturation-adjusted by 1.1, producing
   `loading/back_loading.png`;
-- `sigma/logo.png` keeps its original 910x156 canvas and pixel-identical PROD
-  mark; the SIGMA word is replaced by an SF UI Display Medium SKYRAT word fitted
-  to the original word's rectangle.
+- `sigma/logo.png` is rebuilt from `sigma-logo-source.png` (the original Sigma
+  artwork): the PROD mark is kept pixel-for-pixel and SKYRAT is rasterised with
+  the original SF UI Display Medium face at the original 210px size. SKYRAT is
+  not horizontally compressed; the canvas grows to the right to fit its natural
+  width while the 156px height (and therefore the loading screen's font scale)
+  stays unchanged.
 
 The runtime client only loads the resulting PNGs; it does not run AWT image
 processing.
