@@ -8,9 +8,10 @@ import java.util.Locale;
 
 /**
  * Migrated font registry for the legacy Sigma GUI. The original loaded TTFs
- * through Slick/AWT with a list of fixed sizes; the migrated client uses the
- * same sizes through Minecraft 26.4 TrueType font definitions while preserving
- * the old field names expected by the retained GUI source.
+ * through Slick/AWT with a list of fixed sizes. The migrated registry keeps the
+ * old field names and sizes, backed by the Slick/AWT glyph atlases in
+ * {@code assets/minecraft/sigma/font/atlas} (see
+ * {@code tools/font-atlas/FontAtlasGenerator.java}).
  */
 public class ResourceRegistry {
 	// These lists must be initialised before the public font fields below,
@@ -66,13 +67,20 @@ public class ResourceRegistry {
 	public static final TrueTypeFont JelloMediumFont50 = getFont(
 			"com/mentalfrostbyte/gui/resources/font/helvetica-neue medium.ttf", 0, 50.0F);
 	public static final TrueTypeFont LyricsFont = new TrueTypeFont(SigmaFonts.HARMONY_MEDIUM_18);
-	public static final TrueTypeFont JelloLightFont18_1 = getFont2(
-			"com/mentalfrostbyte/gui/resources/font/helvetica-neue-light.ttf", 0, 18.0F);
-	public static final TrueTypeFont JelloMediumFont20_1 = getFont2(
-			"com/mentalfrostbyte/gui/resources/font/helvetica-neue medium.ttf", 0, 20.0F);
+	public static final TrueTypeFont JelloLightFont18_1 = new TrueTypeFont(SigmaFonts.JELLO_LIGHT_18_GLOW);
+	public static final TrueTypeFont JelloMediumFont20_1 = new TrueTypeFont(SigmaFonts.JELLO_MEDIUM_20_GLOW);
 
 	public static TrueTypeFont getFont2(String fontPath, int style, float size) {
-		return getFont(fontPath, style, size);
+		// The old getFont2 constructed TrueTypeFont(font, (int) size), which
+		// produced a padded, blurred glyph atlas for Sigma's text shadows.
+		SigmaFonts.Spec base = specFor(fontPath, size);
+		if (base == SigmaFonts.JELLO_LIGHT_18) {
+			return new TrueTypeFont(SigmaFonts.JELLO_LIGHT_18_GLOW);
+		}
+		if (base == SigmaFonts.JELLO_MEDIUM_20) {
+			return new TrueTypeFont(SigmaFonts.JELLO_MEDIUM_20_GLOW);
+		}
+		return new TrueTypeFont(base);
 	}
 
 	public static TrueTypeFont getFont(String fontPath, int style, float size) {

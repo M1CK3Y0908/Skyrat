@@ -78,13 +78,21 @@ re-creation:
 
 ### Rendering and font migration layer
 
-- Legacy Sigma TrueType fonts are exposed as Minecraft 26.4 font definitions under
-  `assets/minecraft/font/sigma`, preserving the AWT FontMetrics line heights used by the original UI.
-- `SigmaFonts` renders aligned text through the current `GuiGraphicsExtractor`.
+- Sigma text now uses the legacy Sigma 1.16.4 rendering strategy: Java AWT rasterises each glyph into
+  a Slick-style atlas, stores the AWT advances/line heights, and draws the glyph quads through the
+  migrated renderer. The generated atlases live in `assets/minecraft/sigma/font/atlas`; the blurred
+  `JelloLightFont18_1` / `JelloMediumFont20_1` shadow variants use the old padding, Gaussian blur and
+  Slick draw offsets. This replaces the first 26.4 migration's Minecraft TTF text, which was visibly
+  jagged. `tools/font-atlas/FontAtlasGenerator.java` documents and rebuilds the atlases from the
+  bundled TTFs.
+- Minecraft 26.4 TrueType font definitions under `assets/minecraft/font/sigma` remain as a fallback
+  when an atlas asset is unavailable (currently Harmony / custom CJK faces). As in Slick, codepoints
+  absent from a Latin atlas are not drawn and add no advance.
+- `SigmaFonts` renders aligned AWT-atlas text through the current `GuiGraphicsExtractor`.
 - `SigmaUi`, `SigmaTexture`, `SigmaRenderContext` and `SigmaGl` provide 2D image/shape/scissor
   primitives and a compatibility bridge for the legacy retained-mode GUI drawing code.
 - Minimal `org.newdawn.slick` compatibility types keep the old GUI source compiling without adding
-  Slick, Skija or OpenGL rendering.
+  Slick, Skija or runtime OpenGL text rendering; AWT is used by the development-time atlas generator.
 - `SigmaMenuHostScreen` and `SigmaClickGuiHostScreen` are the 26.4 `Screen` hosts that own the
   retained root GUIs and forward mouse, scroll, keyboard and character input to them.
 
@@ -116,7 +124,17 @@ The final client was built from a clean tree and launched on Minecraft 26.4.1 wi
 JVM flags; the injected title hook reached the migrated main menu with no startup errors. During
 development, the Changelog open/Escape-close flow, the four-module HUD, the five-row ClickGui with
 BrainFreeze snow, right-click settings and checkbox interaction were exercised in a local 26.4.1 world
-before the migration-only diagnostics were removed.
+before the migration-only diagnostics were removed. The Slick/AWT glyph atlases were also exercised in
+the main menu, Changelog, HUD, ClickGui and ActiveMods settings screens.
+
+To regenerate the font atlases after changing a bundled TTF or adding a font size, run from the
+repository root with JDK 25:
+
+```powershell
+java tools/font-atlas/FontAtlasGenerator.java
+```
+
+Then rebuild with `.\gradlew.bat clean patchClient`.
 
 ## Scope and known placeholders
 

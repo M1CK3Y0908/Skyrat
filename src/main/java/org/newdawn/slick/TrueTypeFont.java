@@ -7,8 +7,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Compatibility replacement for Slick's TrueTypeFont. The migrated Sigma code
- * still refers to this type, but drawing goes through Minecraft's 26.4 TrueType
- * font definitions and the current {@code GuiGraphicsExtractor}.
+ * still refers to this type; drawing goes through the AWT-rasterised glyph
+ * atlases in {@code SigmaFonts} (or the Minecraft TTF definition when an atlas
+ * is unavailable) and the current {@code GuiGraphicsExtractor}.
  */
 public class TrueTypeFont {
 	private final SigmaFonts.Spec spec;
@@ -47,15 +48,15 @@ public class TrueTypeFont {
 	}
 
 	public int getHeight() {
-		return this.spec.lineHeight();
+		return SigmaFonts.lineHeight(this.spec);
 	}
 
 	public int getHeight(String text) {
-		return this.spec.lineHeight();
+		return SigmaFonts.lineHeight(this.spec);
 	}
 
 	public int getLineHeight() {
-		return this.spec.lineHeight();
+		return SigmaFonts.lineHeight(this.spec);
 	}
 
 	public void drawString(float x, float y, String text) {
