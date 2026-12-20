@@ -35,6 +35,7 @@ public final class Ui {
 	public static final int DROPDOWN_BG_SECONDARY = 0xFF161616;
 	public static final int DROPDOWN_ITEM = 0xFFEAEAEA;
 	public static final int INPUT_LINE = 0xCACACACA;
+	public static final int INPUT_SELECTION = 0xFFABD2FE;
 	public static final int FULLSCREEN_DIM = 0x73010101;
 
 	public static final Identifier BACKGROUND = tex("mainmenu/background.png");
@@ -50,6 +51,8 @@ public final class Ui {
 	public static final Identifier ICON_ALT = tex("mainmenu/icon_alt.png");
 	public static final Identifier ICON_SHADOW = tex("mainmenu/icon_shadow.png");
 	public static final Identifier CHECK = tex("widget/check.png");
+	public static final Identifier ACTIVE = tex("widget/active.png");
+	public static final Identifier XMARK = tex("widget/xmark.png");
 	public static final Identifier SCROLLBAR_TOP = tex("widget/scrollbar_top.png");
 	public static final Identifier SCROLLBAR_BOTTOM = tex("widget/scrollbar_bottom.png");
 	public static final Identifier OPTIONS = tex("widget/options.png");

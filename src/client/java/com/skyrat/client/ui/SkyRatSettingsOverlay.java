@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.skyrat.client.module.ModuleSetting;
 import com.skyrat.client.module.SkyRatModule;
 
@@ -1045,7 +1046,7 @@ public final class SkyRatSettingsOverlay {
 			}
 			return true;
 		}
-		if (event.shortcutKey() == 259) {
+		if (event.input() == InputConstants.KEY_BACKSPACE) {
 			if (this.selectionStart != this.cursor) {
 				this.replaceSelection(text, "");
 			} else if (this.cursor > 0) {
@@ -1056,7 +1057,7 @@ public final class SkyRatSettingsOverlay {
 			}
 			return true;
 		}
-		if (event.shortcutKey() == 261) {
+		if (event.input() == InputConstants.KEY_DELETE) {
 			if (this.cursor < length) {
 				String next = text.substring(0, this.cursor) + text.substring(this.cursor + 1);
 				this.setActiveText(next);
@@ -1081,12 +1082,12 @@ public final class SkyRatSettingsOverlay {
 			}
 			return true;
 		}
-		if (event.shortcutKey() == 268) {
+		if (event.input() == InputConstants.KEY_HOME) {
 			this.cursor = 0;
 			this.selectionStart = 0;
 			return true;
 		}
-		if (event.shortcutKey() == 269) {
+		if (event.input() == InputConstants.KEY_END) {
 			this.cursor = length;
 			this.selectionStart = length;
 			return true;

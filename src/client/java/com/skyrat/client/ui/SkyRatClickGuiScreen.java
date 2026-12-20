@@ -47,6 +47,8 @@ public final class SkyRatClickGuiScreen extends Screen {
 	private CategoryPanel draggingPanel;
 	private float dragOffsetX;
 	private float dragOffsetY;
+	private final SkyRatIrcPanel ircPanel;
+	private boolean ircMouseCapture;
 	private SkyRatSettingsOverlay settingsOverlay;
 	private int mouseX;
 	private int mouseY;
@@ -60,6 +62,9 @@ public final class SkyRatClickGuiScreen extends Screen {
 	public SkyRatClickGuiScreen() {
 		super(Component.literal("JelloScreen"));
 		this.buildPanels();
+		int designWidth = this.mc.getWindow().getScreenWidth();
+		this.ircPanel = new SkyRatIrcPanel(
+				Math.max(30, designWidth - SkyRatIrcPanel.PANEL_WIDTH - 20), 90);
 	}
 
 	private void buildPanels() {
@@ -233,6 +238,9 @@ public final class SkyRatClickGuiScreen extends Screen {
 			graphics.pose().popMatrix();
 		}
 		this.drawAuxButtons(graphics, width, height, childAlpha);
+		if (this.ircPanel.isVisible()) {
+			this.ircPanel.render(graphics, this.mouseX, this.mouseY, childAlpha);
+		}
 		Ui.popScaled(graphics);
 
 		if (this.settingsOverlay != null) {
@@ -429,14 +437,22 @@ public final class SkyRatClickGuiScreen extends Screen {
 			this.settingsOverlay.mouseClicked(event);
 			return true;
 		}
+		int designWidth = this.mc.getWindow().getScreenWidth();
+		int designHeight = this.mc.getWindow().getScreenHeight();
+		if (this.ircPanel.isVisible()) {
+			if (this.ircPanel.contains(mouseX, mouseY)) {
+				this.ircMouseCapture = true;
+				this.ircPanel.mouseClicked(mouseX, mouseY, event.isRightMouse(), designWidth, designHeight);
+				return true;
+			}
+			this.ircPanel.blurInput();
+		}
 		if (!this.interactive()) {
 			return false;
 		}
-		int designWidth = this.mc.getWindow().getScreenWidth();
-		int designHeight = this.mc.getWindow().getScreenHeight();
 		if (event.isLeftMouse()) {
 			if (Ui.inside(mouseX, mouseY, designWidth - 132.0F, designHeight - 55.0F, 55, 41)) {
-				this.showNotice("IRC chat is not available in SkyRat yet.");
+				this.ircPanel.show();
 				return true;
 			}
 			if (Ui.inside(mouseX, mouseY, designWidth - 69.0F, designHeight - 55.0F, 55, 41)) {
@@ -491,6 +507,11 @@ public final class SkyRatClickGuiScreen extends Screen {
 		for (CategoryPanel panel : this.panels) {
 			panel.pressedRow = -1;
 		}
+		if (this.ircMouseCapture) {
+			this.ircMouseCapture = false;
+			this.ircPanel.mouseReleased();
+			return true;
+		}
 		if (this.settingsOverlay != null) {
 			this.settingsOverlay.mouseReleased();
 			return true;
@@ -501,6 +522,13 @@ public final class SkyRatClickGuiScreen extends Screen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+		if (this.ircMouseCapture) {
+			float mouseX = Ui.toDesignX(this.mc, event.x());
+			float mouseY = Ui.toDesignY(this.mc, event.y());
+			this.ircPanel.mouseDragged(mouseX, mouseY,
+					this.mc.getWindow().getScreenWidth(), this.mc.getWindow().getScreenHeight());
+			return true;
+		}
 		if (this.settingsOverlay != null) {
 			this.settingsOverlay.mouseDragged(event);
 			return true;
@@ -525,11 +553,14 @@ public final class SkyRatClickGuiScreen extends Screen {
 			this.settingsOverlay.mouseScrolled(x, y, scrollY);
 			return true;
 		}
+		float mouseX = Ui.toDesignX(this.mc, x);
+		float mouseY = Ui.toDesignY(this.mc, y);
+		if (this.ircPanel.isVisible() && this.ircPanel.contains(mouseX, mouseY)) {
+			return true;
+		}
 		if (!this.interactive()) {
 			return true;
 		}
-		float mouseX = Ui.toDesignX(this.mc, x);
-		float mouseY = Ui.toDesignY(this.mc, y);
 		for (int i = this.panels.size() - 1; i >= 0; i--) {
 			CategoryPanel panel = this.panels.get(i);
 			if (!Ui.inside(mouseX, mouseY, panel.x, panel.y + HEADER_HEIGHT, PANEL_WIDTH, LIST_HEIGHT)) {
@@ -564,8 +595,20 @@ public final class SkyRatClickGuiScreen extends Screen {
 			}
 			return true;
 		}
-		if (escape || guiKey) {
+		boolean ircHandled = this.ircPanel.isVisible() && this.ircPanel.keyPressed(event);
+		if (escape) {
 			this.toggleScreenAnimation();
+			return true;
+		}
+		if (guiKey) {
+			// A focused IRC message field counts as a focused TextField in Sigma.
+			if (this.ircPanel.isVisible() && this.ircPanel.isInputFocused()) {
+				return true;
+			}
+			this.toggleScreenAnimation();
+			return true;
+		}
+		if (ircHandled) {
 			return true;
 		}
 		return super.keyPressed(event);
@@ -575,6 +618,9 @@ public final class SkyRatClickGuiScreen extends Screen {
 	public boolean charTyped(CharacterEvent event) {
 		if (this.settingsOverlay != null) {
 			this.settingsOverlay.charTyped(event);
+			return true;
+		}
+		if (this.ircPanel.isVisible() && this.ircPanel.charTyped(event)) {
 			return true;
 		}
 		return super.charTyped(event);
