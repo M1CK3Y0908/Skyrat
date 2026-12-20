@@ -4,6 +4,8 @@ This repository hosts the migration of the old SigmaClient Minecraft 1.16.4 visu
 directly modified Minecraft 26.4.1 client. It does not use Fabric, Fabric API, ModernUI or a mod loader.
 The previous Fabric-based SkyRat mod is preserved in git history; `main` now carries the direct client.
 
+![Retained SKYRAT loading screen on Minecraft 26.4.1](docs/loading-screen.png)
+
 ![Migrated Sigma main menu running on Minecraft 26.4.1](docs/main-menu.png)
 
 ![Singleplayer hover state in the migrated Sigma main menu](docs/main-menu-hover.png)
@@ -17,6 +19,21 @@ The previous Fabric-based SkyRat mod is preserved in git history; `main` now car
 ![Migrated KeyStrokes, ActiveMods, Compass and Coords HUD in a 26.4.1 world](docs/hud.png)
 
 ## Current status
+
+### Loading screen
+
+The old Sigma 1.16.4 loading screen is retained as the startup and resource-reload overlay:
+
+- The original `LoadingScreen` draw path was migrated: the blurred loading background, 75% dark
+  overlay, centered 455x78 wordmark and rounded progress bar keep the legacy geometry and colours.
+  The retained `LoadingScreen.xd` is called from `LoadingOverlay.extractRenderState` and draws above
+  the vanilla Mojang overlay; `LoadingOverlay` continues to own the reload/fade lifecycle.
+- The wordmark is now **SKYRAT PROD** instead of SIGMA PROD. The loading background and logo use the
+  original 1.16.4 art; the background's old runtime blur is baked into
+  `loading/back_loading.png` by `tools/loading-art/LoadingArtGenerator.java`.
+- The loading textures are registered early through 26.4 texture providers so they are available
+  before the initial resource reload completes. Startup loading, progress updates, the transition to
+  the SKYRAT main menu and the final menu were exercised on 26.4.1.
 
 ### Main menu
 
@@ -40,8 +57,8 @@ re-creation:
   menu (exercised locally).
 - Alt Manager, Switch and Realms currently keep their visual hover/click animation but have no
   destination yet; those old destinations depended on account/network services or the Classic mode.
-- Connected/click audio, ViaVersion version comparisons, alerts, loading overlays and other
-  non-visual main-menu behavior have been removed.
+- Connected/click audio, ViaVersion version comparisons, alerts and other non-visual main-menu
+  behavior have been removed.
 
 ### Visual module core, KeyStrokes and ClickGui
 
@@ -106,10 +123,12 @@ visual screens.
 - `build.gradle` downloads the official Minecraft 26.4.1 client and compile-time libraries into the
   ignored `.direct/` directory.
 - `tools/patcher` merges the Sigma payload into the official client jar, strips the official jar
-  signatures, and injects the visual hooks into `TitleScreen`, `Minecraft` and `Hud`.
+  signatures, and injects the visual hooks into `TitleScreen`, `Minecraft`, `Hud` and
+  `LoadingOverlay`.
 - `src/main/java/com/mentalfrostbyte/jello/migration/SigmaHooks.java` is the entry point. The title
   hook replaces the vanilla title screen with the migrated Sigma main menu; the tick and HUD hooks
-  drive the visual module manager and HUD rendering.
+  drive the visual module manager and HUD rendering; the LoadingOverlay hooks register the early
+  loading-screen textures and draw the retained SKYRAT loading screen over the vanilla overlay.
 
 Build with JDK 25:
 
@@ -125,13 +144,21 @@ JVM flags; the injected title hook reached the migrated main menu with no startu
 development, the Changelog open/Escape-close flow, the four-module HUD, the five-row ClickGui with
 BrainFreeze snow, right-click settings and checkbox interaction were exercised in a local 26.4.1 world
 before the migration-only diagnostics were removed. The Slick/AWT glyph atlases were also exercised in
-the main menu, Changelog, HUD, ClickGui and ActiveMods settings screens.
+the main menu, Changelog, HUD, ClickGui and ActiveMods settings screens. The SKYRAT loading screen was
+exercised during startup (including a partially and fully filled progress bar) and through its
+transition to the main menu.
 
 To regenerate the font atlases after changing a bundled TTF or adding a font size, run from the
 repository root with JDK 25:
 
 ```powershell
 java tools/font-atlas/FontAtlasGenerator.java
+```
+
+To regenerate the SKYRAT wordmark and baked loading background from the bundled source art:
+
+```powershell
+java tools/loading-art/LoadingArtGenerator.java
 ```
 
 Then rebuild with `.\gradlew.bat clean patchClient`.

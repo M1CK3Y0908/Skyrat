@@ -29,7 +29,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * Merges the Sigma payload (classes and assets) into the official 26.4.1
- * client jar and injects three small entry hooks into vanilla classes.
+ * client jar and injects four small entry hooks into vanilla classes.
  *
  * <p>The vanilla client jar and its libraries are not part of this repository.
  * This tool is run by the Gradle patchClient task after prepareMinecraft has
@@ -40,6 +40,7 @@ public final class Patcher {
 	private static final String TITLE_SCREEN = "net/minecraft/client/gui/screens/TitleScreen.class";
 	private static final String MINECRAFT = "net/minecraft/client/Minecraft.class";
 	private static final String HUD = "net/minecraft/client/gui/Hud.class";
+	private static final String LOADING_OVERLAY = "net/minecraft/client/gui/screens/LoadingOverlay.class";
 
 	private Patcher() {
 	}
@@ -62,7 +63,7 @@ public final class Patcher {
 			throw new IOException("Sigma payload does not contain the hook class");
 		}
 
-		Map<String, byte[]> targetClasses = readClasses(clientJar, TITLE_SCREEN, MINECRAFT, HUD);
+		Map<String, byte[]> targetClasses = readClasses(clientJar, TITLE_SCREEN, MINECRAFT, HUD, LOADING_OVERLAY);
 		byte[] patchedTitleScreen = patchStart(targetClasses.get(TITLE_SCREEN),
 				"net/minecraft/client/gui/screens/TitleScreen", "init", "()V", "markTitleScreen", "()V", false);
 		byte[] patchedMinecraft = patchStart(targetClasses.get(MINECRAFT),
@@ -70,6 +71,14 @@ public final class Patcher {
 		byte[] patchedHud = patchBeforeReturns(targetClasses.get(HUD),
 				"net/minecraft/client/gui/Hud", "extractRenderState", "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
 				"renderHud", "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", 1);
+		byte[] patchedLoadingOverlay = patchStartPassingArgument(targetClasses.get(LOADING_OVERLAY),
+				"net/minecraft/client/gui/screens/LoadingOverlay", "registerTextures",
+				"(Lnet/minecraft/client/renderer/texture/TextureManager;)V", "registerLoadingTextures",
+				"(Lnet/minecraft/client/renderer/texture/TextureManager;)V", 0);
+		patchedLoadingOverlay = patchBeforeReturns(patchedLoadingOverlay,
+				"net/minecraft/client/gui/screens/LoadingOverlay", "extractRenderState",
+				"(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", "renderLoadingOverlay",
+				"(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", 1);
 
 		Files.createDirectories(outputJar.getParent());
 		Files.copy(clientJar, outputJar, StandardCopyOption.REPLACE_EXISTING);
@@ -85,11 +94,13 @@ public final class Patcher {
 			writeClass(zip, TITLE_SCREEN, patchedTitleScreen);
 			writeClass(zip, MINECRAFT, patchedMinecraft);
 			writeClass(zip, HUD, patchedHud);
+			writeClass(zip, LOADING_OVERLAY, patchedLoadingOverlay);
 		}
 
 		System.out.println("Patched " + outputJar);
 		System.out.println("  merged " + payload.size() + " Sigma payload entries");
-		System.out.println("  hooks: TitleScreen.init, Minecraft.tick, Hud.extractRenderState");
+		System.out.println("  hooks: TitleScreen.init, Minecraft.tick, Hud.extractRenderState, "
+				+ "LoadingOverlay.registerTextures/extractRenderState");
 	}
 
 	private static Map<String, byte[]> readPayload(Path payloadJar) throws IOException {
@@ -145,6 +156,25 @@ public final class Patcher {
 		if (loadThis) {
 			injection.add(new VarInsnNode(Opcodes.ALOAD, 0));
 		}
+		injection.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, hookName, hookDescriptor, false));
+		method.instructions.insert(injection);
+		return writeClassNode(classNode);
+	}
+
+	/**
+	 * Inserts a hook at the beginning of a method, passing the local variable at
+	 * {@code argumentIndex}. For a static method this is its first argument; for
+	 * an instance method index 1 is its first argument.
+	 */
+	private static byte[] patchStartPassingArgument(byte[] original, String className, String methodName,
+			String methodDescriptor, String hookName, String hookDescriptor, int argumentIndex) throws IOException {
+		ClassNode classNode = readClassNode(original, className);
+		MethodNode method = findMethod(classNode, methodName, methodDescriptor);
+		if (method == null) {
+			throw new IOException(className + "." + methodName + methodDescriptor + " was not found");
+		}
+		InsnList injection = new InsnList();
+		injection.add(new VarInsnNode(Opcodes.ALOAD, argumentIndex));
 		injection.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, hookName, hookDescriptor, false));
 		method.instructions.insert(injection);
 		return writeClassNode(classNode);
