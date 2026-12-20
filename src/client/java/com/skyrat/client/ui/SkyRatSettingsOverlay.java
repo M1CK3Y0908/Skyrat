@@ -38,7 +38,14 @@ public final class SkyRatSettingsOverlay {
 	private final SkyRatClickGuiScreen parent;
 	private final Minecraft mc = Minecraft.getInstance();
 	private final SkyRatModule module;
+	/*
+	 * Sigma's SettingGroup keeps two independent animations: animation1
+	 * (200/120 ms) drives its own backdrop, panel, title and scale, while
+	 * animation (240/200 ms) is what ClickGuiScreen reads to zoom and dim the
+	 * rest of the ClickGUI behind the setting panel.
+	 */
 	private final UiAnim animation = new UiAnim(240, 200);
+	private final UiAnim animation1 = new UiAnim(200, 120);
 	private final List<Row> rows = new ArrayList<>();
 
 	private boolean closing;
@@ -85,7 +92,12 @@ public final class SkyRatSettingsOverlay {
 	}
 
 	public boolean isFinished() {
-		return this.closing && this.animation.calcPercent() <= 0.001F;
+		return this.closing && this.animation1.calcPercent() <= 0.001F;
+	}
+
+	/** SettingGroup.animation's progress, used by ClickGuiScreen to zoom the rest of the GUI. */
+	public float mainUiPercent() {
+		return this.animation.calcPercent();
 	}
 
 	public void requestClose() {
@@ -94,6 +106,7 @@ public final class SkyRatSettingsOverlay {
 		}
 		this.closing = true;
 		this.animation.changeDirection(UiAnim.Direction.BACKWARDS);
+		this.animation1.changeDirection(UiAnim.Direction.BACKWARDS);
 		this.activeInput = null;
 		this.activeSearch = null;
 		this.activeSlider = null;
@@ -278,8 +291,8 @@ public final class SkyRatSettingsOverlay {
 		this.mouseY = mouseDesignY;
 		this.updateGeometry();
 
-		float percent = this.animation.calcPercent();
-		float panelAlpha = Math.min(1.0F, percent);
+		float percent = this.animation1.calcPercent();
+		float panelAlpha = percent;
 		this.hoveredHint[0] = null;
 		this.hoveredHint[1] = null;
 
@@ -288,10 +301,12 @@ public final class SkyRatSettingsOverlay {
 				Ui.applyAlpha(Ui.DEEP_TEAL, 0.45F * panelAlpha));
 		float scale = this.closing ? 0.8F + 0.2F * UiMath.easeOutQuad(percent)
 				: 0.8F + 0.2F * UiMath.easeOutBack(percent);
+		// SettingGroup has full-screen bounds, so its own scale animation is
+		// pivoted around the screen centre rather than around the 500px panel.
 		graphics.pose().pushMatrix();
-		graphics.pose().translate(this.x + this.width / 2.0F, this.y + this.height / 2.0F);
+		graphics.pose().translate(this.screenWidth / 2.0F, this.screenHeight / 2.0F);
 		graphics.pose().scale(scale, scale);
-		graphics.pose().translate(-(this.x + this.width / 2.0F), -(this.y + this.height / 2.0F));
+		graphics.pose().translate(-(this.screenWidth / 2.0F), -(this.screenHeight / 2.0F));
 
 		Ui.roundRect(graphics, this.x, this.y, this.width, this.height, 10.0F,
 				Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE, panelAlpha));

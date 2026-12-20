@@ -35,7 +35,7 @@ public final class SkyRatModule {
 				: "";
 		String category = json.has("category") && !json.get("category").isJsonNull()
 				? json.get("category").getAsString()
-				: "MISC";
+				: "Misc";
 		String className = json.has("class") && !json.get("class").isJsonNull()
 				? json.get("class").getAsString()
 				: name;

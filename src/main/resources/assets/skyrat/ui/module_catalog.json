@@ -1,21 +1,21 @@
 {
   "source": "SigmaClient local source (Jello module catalog, UI metadata only)",
   "categoryOrder": [
-    "GUI",
-    "COMBAT",
-    "RENDER",
-    "WORLD",
-    "MISC",
-    "PLAYER",
-    "ITEM",
-    "MOVEMENT"
+    "Gui",
+    "Combat",
+    "Render",
+    "World",
+    "Misc",
+    "Player",
+    "Item",
+    "Movement"
   ],
   "modules": [
     {
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.ActiveMods",
       "name": "ActiveMods",
       "description": "Renders active mods",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": [
         {
@@ -47,7 +47,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.Aimbot",
       "name": "Aimbot",
       "description": "Automatically aim at players",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": true,
       "settings": [
         {
@@ -378,7 +378,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.Anthropic",
       "name": "Anthropic",
       "description": "Independent KillAura experiment.",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -482,7 +482,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.AntiBlind",
       "name": "AntiBlind",
       "description": "Disables bad visual potion effects",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": []
     },
@@ -490,7 +490,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.AntiBot",
       "name": "AntiBot",
       "description": "Avoid the client to focus bots.",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -509,7 +509,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.AntiCactus",
       "name": "AntiCactus",
       "description": "Prevent you from taking damage from cactus",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": [
         {
@@ -524,7 +524,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.AntiKnockback",
       "name": "AntiKnockBack",
       "description": "Prevents you from taking knockback",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": true,
       "settings": [
         {
@@ -550,7 +550,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.antikb.BasicAntiKB",
           "name": "Basic",
           "description": "Places block underneath",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": [
             {
@@ -583,7 +583,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.antikb.AACAntiKB",
           "name": "AAC",
           "description": "Places block underneath",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": [
             {
@@ -601,7 +601,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.antikb.DelayAntiKB",
           "name": "Delay",
           "description": "For anticheats with \"good\" velocity checks",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": [
             {
@@ -637,7 +637,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.antikb.MinemenAntiKB",
           "name": "Minemen",
           "description": "Minemen Club bypass",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": []
         },
@@ -645,7 +645,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.antikb.GommeAntiKB",
           "name": "Gomme",
           "description": "AntiKB for GommeHD",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": [
             {
@@ -672,7 +672,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.antikb.LegitAntiKB",
           "name": "Legit",
           "description": "Use jump-reset mechanism to reduce velocity.",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": []
         },
@@ -680,7 +680,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.antikb.JumpResetAntiKB",
           "name": "JumpReset",
           "description": "JumpReset AntiKB mode",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": []
         },
@@ -688,7 +688,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.antikb.GrimAntiKB",
           "name": "Grim",
           "description": null,
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": [
             {
@@ -707,7 +707,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.antikb.AttackReduceAntiKB",
           "name": "AttackReduce",
           "description": "AttackReduce",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": [
             {
@@ -799,7 +799,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.AntiLevitation",
       "name": "AntiLevitation",
       "description": "Removes levitation effects",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": []
     },
@@ -807,7 +807,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.AntiVanish",
       "name": "AntiVanish",
       "description": "Detects if there are vanished players",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": []
     },
@@ -815,7 +815,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.AntiVoid",
       "name": "AntiVoid",
       "description": "Avoids you from falling into the void",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": [
         {
@@ -852,7 +852,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.Auto32k",
       "name": "Auto32k",
       "description": "Automaticly places 32k shulker + hopper in hotbar",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": []
     },
@@ -860,7 +860,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.item.AutoArmor",
       "name": "AutoArmor",
       "description": "Automaticly equips your armor",
-      "category": "ITEM",
+      "category": "Item",
       "multi": false,
       "settings": [
         {
@@ -906,7 +906,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.AutoClicker",
       "name": "AutoClicker",
       "description": "Longpress your attack keybind to hit entities automaticly",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -975,7 +975,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.item.AutoGapple",
       "name": "AutoGapple",
       "description": "Automatically eat golden apples",
-      "category": "ITEM",
+      "category": "Item",
       "multi": true,
       "settings": [
         {
@@ -1003,7 +1003,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.item.autogapple.BasicAutoGapple",
           "name": "Basic",
           "description": "Basic AutoGapple",
-          "category": "PLAYER",
+          "category": "Player",
           "multi": false,
           "settings": []
         },
@@ -1011,7 +1011,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.item.autogapple.HypixelAutoGapple",
           "name": "Hypixel",
           "description": "Hypixel bypass",
-          "category": "PLAYER",
+          "category": "Player",
           "multi": false,
           "settings": [
             {
@@ -1028,7 +1028,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.AutoLog",
       "name": "AutoLog",
       "description": "Automatically logs out",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -1064,7 +1064,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.item.AutoMLG",
       "name": "AutoMLG",
       "description": "Automatically places water when falling",
-      "category": "ITEM",
+      "category": "Item",
       "multi": false,
       "settings": [
         {
@@ -1079,7 +1079,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.item.AutoPotion",
       "name": "AutoPotion",
       "description": "Automatically throws potion to regen or speed up",
-      "category": "ITEM",
+      "category": "Item",
       "multi": false,
       "settings": [
         {
@@ -1133,7 +1133,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.AutoReconnect",
       "name": "AutoReconnect",
       "description": "Automatically reconnects you to the server if you got disconnected",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": [
         {
@@ -1154,7 +1154,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.AutoRespawn",
       "name": "AutoRespawn",
       "description": "Respawns for you",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": []
     },
@@ -1162,7 +1162,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.item.AutoSoup",
       "name": "AutoSoup",
       "description": "Automatically eats soup when low life",
-      "category": "ITEM",
+      "category": "Item",
       "multi": false,
       "settings": [
         {
@@ -1229,7 +1229,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.AutoSprint",
       "name": "AutoSprint",
       "description": "Sprints for you",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": [
         {
@@ -1256,7 +1256,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.item.AutoTools",
       "name": "AutoTools",
       "description": "Picks the best tool when breaking blocks",
-      "category": "ITEM",
+      "category": "Item",
       "multi": false,
       "settings": [
         {
@@ -1276,7 +1276,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.item.AutoTotem",
       "name": "AutoTotem",
       "description": "Automatically equips a totem in your second hand",
-      "category": "ITEM",
+      "category": "Item",
       "multi": false,
       "settings": []
     },
@@ -1284,7 +1284,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.AutoWalk",
       "name": "AutoWalk",
       "description": "Automatically walks forward",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": []
     },
@@ -1292,7 +1292,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.BackTrack",
       "name": "BackTrack",
       "description": "Track and render entity real positions",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": true,
       "settings": [
         {
@@ -1311,7 +1311,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.backtrack.LegacyBackTrack",
           "name": "Legacy",
           "description": "Cancel and replay server packets to keep the target on its real position",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": [
             {
@@ -1463,7 +1463,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.backtrack.GptBackTrack",
           "name": "GPT",
           "description": "Rolling delay queue BackTrack",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": [
             {
@@ -1581,7 +1581,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.Blink",
       "name": "Blink",
       "description": "Stops your packets to blink",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": [
         {
@@ -1605,7 +1605,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.BlockFly",
       "name": "BlockFly",
       "description": "Allows you to automatically bridge",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": true,
       "settings": [
         {
@@ -1717,7 +1717,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.blockfly.BlockFlyNCPMode",
           "name": "NCP",
           "description": "Places block underneath",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -1760,7 +1760,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.blockfly.BlockFlySmoothMode",
           "name": "Smooth",
           "description": "Places block underneath",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -1793,7 +1793,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.blockfly.BlockFlyAACMode",
           "name": "AAC",
           "description": "Places block underneath if it is in hand",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -1868,7 +1868,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.blockfly.BlockFlyHypixelMode",
           "name": "Hypixel",
           "description": "Places block underneath",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -1913,7 +1913,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.blockfly.BlockFlyCustomMode",
           "name": "Custom",
           "description": "HeyPixel-style scaffold port.",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -1987,7 +1987,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.blockfly.BlockFlyLCustomMode",
           "name": "LCustom",
           "description": "Automatically places blocks under you",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -2043,7 +2043,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.blockfly.BlockFlySouthSideMode",
           "name": "SouthSide",
           "description": "自动打撸 (OpenSSNGScaffoldAndClutch port)",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -2291,7 +2291,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.blockfly.BlockFlyLegitMode",
           "name": "Legit",
           "description": "Silent raycast bridging with predictive Eagle and humanized aim.",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -2420,7 +2420,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.blockfly.BlockFlyTellyMode",
           "name": "LegitTelly",
           "description": "Unfair LegitTelly: edge-armed, scripted straight telly bridge.",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -2455,7 +2455,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.BoatFly",
       "name": "BoatFly",
       "description": "Fly with a boat",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": false,
       "settings": [
         {
@@ -2473,7 +2473,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.Bow32K",
       "name": "Bow32K",
       "description": "Uno hitter w bows",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": [
         {
@@ -2506,7 +2506,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.BowAimbot",
       "name": "BowAimbot",
       "description": "Automatically aims at players while using a bow",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -2570,7 +2570,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.BrainFreeze",
       "name": "BrainFreeze",
       "description": "Render snow in the ClickGUI",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": []
     },
@@ -2578,7 +2578,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.Breadcrumbs",
       "name": "Breadcrumbs",
       "description": "Shows your taken path",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": [
         {
@@ -2600,7 +2600,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.CakeEater",
       "name": "CakeEater",
       "description": "Automatically eats cake",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": [
         {
@@ -2621,7 +2621,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.CameraNoClip",
       "name": "CameraNoClip",
       "description": "Camera clips through walls in F5",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": []
     },
@@ -2629,7 +2629,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.Cape",
       "name": "Cape",
       "description": "Enable and customize a custom cape.",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": [
         {
@@ -2658,7 +2658,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.ChatCleaner",
       "name": "ChatCleaner",
       "description": "Cleans chat in atempt to avoid spam on anarchy servers",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": []
     },
@@ -2666,7 +2666,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.ChatFilter",
       "name": "ChatFilter",
       "description": "Bypasses chat filters",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": [
         {
@@ -2681,7 +2681,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.ChatUI",
       "name": "ChatUI",
       "description": "Custom chat interfaces",
-      "category": "GUI",
+      "category": "Gui",
       "multi": true,
       "settings": [
         {
@@ -2699,7 +2699,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.gui.chatui.RiseChatUI",
           "name": "Rise",
           "description": "Rise-style chat: rounded panel and smooth animations.",
-          "category": "GUI",
+          "category": "Gui",
           "multi": false,
           "settings": [
             {
@@ -2770,7 +2770,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.ChestESP",
       "name": "ChestESP",
       "description": "Allows you to see chests through blocks",
-      "category": "RENDER",
+      "category": "Render",
       "multi": true,
       "settings": [
         {
@@ -2828,7 +2828,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.render.chestesp.OutlineChestESP",
           "name": "Outline",
           "description": "Draws a line arround chests",
-          "category": "RENDER",
+          "category": "Render",
           "multi": false,
           "settings": []
         },
@@ -2836,7 +2836,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.render.chestesp.BoxChestESP",
           "name": "Box",
           "description": "Draws a box where chests are",
-          "category": "RENDER",
+          "category": "Render",
           "multi": false,
           "settings": []
         }
@@ -2846,7 +2846,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.item.ChestStealer",
       "name": "ChestStealer",
       "description": "Steals items from chest",
-      "category": "ITEM",
+      "category": "Item",
       "multi": false,
       "settings": [
         {
@@ -2903,7 +2903,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.ClickTP",
       "name": "ClickTP",
       "description": "TP's you when you click",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": true,
       "settings": [
         {
@@ -2944,7 +2944,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.clicktp.BasicClickTP",
           "name": "Basic",
           "description": "Basic click tp",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -2952,7 +2952,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.clicktp.MinibloxClickTP",
           "name": "Miniblox",
           "description": "Click TP for Miniblox",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -2976,7 +2976,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.clicktp.SpartanClickTP",
           "name": "Spartan",
           "description": "ClickTP for spartan anticheat",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         }
@@ -2986,7 +2986,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.ClientSpoof",
       "name": "ClientSpoof",
       "description": "Fakes client mod type on connection",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": [
         {
@@ -3014,7 +3014,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.Compass",
       "name": "Compass",
       "description": "Fornite style directions",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": []
     },
@@ -3022,7 +3022,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.Coords",
       "name": "Coords",
       "description": "Displays coordinates",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": []
     },
@@ -3030,7 +3030,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.CorrectMovement",
       "name": "CorrectMovement",
       "description": "Correct your movement.",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": false,
       "settings": [
         {
@@ -3045,7 +3045,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.Criticals",
       "name": "Criticals",
       "description": "Automatically does criticals without jumping",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": true,
       "settings": [
         {
@@ -3068,7 +3068,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.criticals.MinisCriticals",
           "name": "Minis",
           "description": "Minis criticals",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": [
             {
@@ -3094,7 +3094,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.criticals.PacketCriticals",
           "name": "Packet",
           "description": "Packet criticals",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": [
             {
@@ -3122,7 +3122,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.criticals.NoGroundCriticals",
           "name": "NoGround",
           "description": "NoGround criticals",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": [
             {
@@ -3147,7 +3147,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.criticals.HoverCriticals",
           "name": "Hover",
           "description": "Hover criticals",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": []
         },
@@ -3155,7 +3155,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.criticals.MinemenCriticals",
           "name": "Minemen",
           "description": "Criticals for Anti Gaming Chair",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": []
         },
@@ -3163,7 +3163,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.criticals.AAC4Criticals",
           "name": "AAC 4",
           "description": "Criticals for aac 4.*",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": [
             {
@@ -3180,7 +3180,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.jello.CustomFont",
       "name": "CustomFont",
       "description": "Replace the vanilla Minecraft font with your prefer font.",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": [
         {
@@ -3217,7 +3217,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.DVDSimulator",
       "name": "DVD Simulator",
       "description": "wtf",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": []
     },
@@ -3225,7 +3225,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.DebugSpeed",
       "name": "DebugSpeed",
       "description": "",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": []
     },
@@ -3233,7 +3233,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.Derp",
       "name": "Derp",
       "description": "Spazzes around",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": [
         {
@@ -3265,7 +3265,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.Disabler",
       "name": "Disabler",
       "description": "Disables some anticheats",
-      "category": "WORLD",
+      "category": "World",
       "multi": true,
       "settings": [
         {
@@ -3566,7 +3566,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.jello.ESP",
       "name": "ESP",
       "description": "See entities anywhere anytime",
-      "category": "RENDER",
+      "category": "Render",
       "multi": true,
       "settings": [
         {
@@ -3611,7 +3611,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.render.jello.esp.ShadowESP",
           "name": "Shadow",
           "description": "Draws a line arround entities",
-          "category": "RENDER",
+          "category": "Render",
           "multi": false,
           "settings": [
             {
@@ -3627,7 +3627,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.render.jello.esp.SimsESP",
           "name": "Sims",
           "description": "You know what it is",
-          "category": "RENDER",
+          "category": "Render",
           "multi": false,
           "settings": []
         },
@@ -3635,7 +3635,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.render.classic.esp.BoxOutlineESP",
           "name": "Box Outline",
           "description": "Draws a line arround players",
-          "category": "RENDER",
+          "category": "Render",
           "multi": false,
           "settings": [
             {
@@ -3651,7 +3651,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.render.classic.esp.VanillaESP",
           "name": "Vanilla",
           "description": "Draws a line arround players",
-          "category": "RENDER",
+          "category": "Render",
           "multi": false,
           "settings": []
         }
@@ -3661,7 +3661,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.ElytraFly",
       "name": "ElytraFly",
       "description": "Better elytra flying",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": false,
       "settings": [
         {
@@ -3676,7 +3676,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.EntitySpeed",
       "name": "EntitySpeed",
       "description": "Speed up your rideable entities",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": false,
       "settings": []
     },
@@ -3684,7 +3684,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.FPSBooster",
       "name": "FPSBooster",
       "description": "Disables Armor Stand and particle rendering",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": []
     },
@@ -3692,7 +3692,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.FakeLag",
       "name": "FakeLag",
       "description": "Other players will see you lagging !",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": [
         {
@@ -3737,7 +3737,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.FastBow",
       "name": "FastBow",
       "description": "Shoots arrows faster",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": []
     },
@@ -3745,7 +3745,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.FastBreak",
       "name": "FastBreak",
       "description": "Break blocks faster",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": []
     },
@@ -3753,7 +3753,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.FastEat",
       "name": "FastEat",
       "description": "Allows you to eat faster",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": [
         {
@@ -3782,7 +3782,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.FastLadder",
       "name": "FastLadder",
       "description": "Allows you to climp ladders faster",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": false,
       "settings": [
         {
@@ -3811,7 +3811,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.FastPlace",
       "name": "FastPlace",
       "description": "Allows you to place blocks faster",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": [
         {
@@ -3826,7 +3826,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.FlagDetector",
       "name": "FlagDetector",
       "description": "Detects flags",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": []
     },
@@ -3834,7 +3834,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.Fly",
       "name": "Fly",
       "description": "Allows you to fly like a bird",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": true,
       "settings": [
         {
@@ -3866,7 +3866,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.VanillaFly",
           "name": "Vanilla",
           "description": "Regular vanilla fly",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -3890,7 +3890,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.PolarFly",
           "name": "Polar",
           "description": "Boat fly: attack the boat you ride to disable movement checks",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -3917,7 +3917,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.VClipFly",
           "name": "VClip",
           "description": "Fly that uses VClip",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -3994,7 +3994,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.HypixelFly",
           "name": "Hypixel",
           "description": "Fly for Hypixel",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -4048,7 +4048,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.MineplexFly",
           "name": "Mineplex",
           "description": "Mineplex fly/longjump",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -4072,7 +4072,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.JetpackFly",
           "name": "Jetpack",
           "description": "A jetpack type fly",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -4080,7 +4080,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.BowFly",
           "name": "Bow",
           "description": "Fly for Bow",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -4088,7 +4088,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.VeltPvPFly",
           "name": "VeltPvP",
           "description": "A fly for VeltPvP",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -4106,7 +4106,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.LibreCraftFly",
           "name": "LibreCraft",
           "description": "A fly for LibreCraft",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -4124,7 +4124,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.ACRFly",
           "name": "Reloaded",
           "description": "A fly for AnticheatReloaded",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -4154,7 +4154,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.NCPFly",
           "name": "NCPSpigot",
           "description": "A fly for NoCheatPlus",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -4162,7 +4162,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.AGCFly",
           "name": "AGC",
           "description": "A fly for AntiGamingChair",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -4170,7 +4170,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.HorizonFly",
           "name": "Horizon",
           "description": "A fly for Horizon anticheat",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -4178,7 +4178,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.SpartanFly",
           "name": "Spartan",
           "description": "A fly for Spartan anticheat",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -4199,7 +4199,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.fly.VerusFly",
           "name": "Verus",
           "description": "A fly for Verus",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -4220,7 +4220,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.Freecam",
       "name": "Freecam",
       "description": "Move client side but not server side",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": [
         {
@@ -4250,7 +4250,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.Fullbright",
       "name": "Fullbright",
       "description": "Makes you see in the dark",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": [
         {
@@ -4268,7 +4268,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.GameIdler",
       "name": "GameIdler",
       "description": "Lowers your fps when the game is idle to increase performance",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": []
     },
@@ -4276,7 +4276,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.GamePlay",
       "name": "GamePlay",
       "description": "Manage your gameplay experience just for you.",
-      "category": "MISC",
+      "category": "Misc",
       "multi": true,
       "settings": [
         {
@@ -4344,7 +4344,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.misc.gameplay.HypixelGamePlay",
           "name": "Hypixel",
           "description": "Gameplay for Hypixel",
-          "category": "MISC",
+          "category": "Misc",
           "multi": false,
           "settings": [
             {
@@ -4365,7 +4365,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.misc.gameplay.CubecraftGamePlay",
           "name": "Cubecraft",
           "description": "Gameplay for Cubecraft",
-          "category": "MISC",
+          "category": "Misc",
           "multi": false,
           "settings": []
         },
@@ -4373,7 +4373,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.misc.gameplay.MineplexGamePlay",
           "name": "Mineplex",
           "description": "Gameplay for Mineplex",
-          "category": "MISC",
+          "category": "Misc",
           "multi": false,
           "settings": []
         },
@@ -4381,7 +4381,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.misc.gameplay.MinibloxGamePlay",
           "name": "Miniblox",
           "description": "Gameplay for Miniblox",
-          "category": "MISC",
+          "category": "Misc",
           "multi": false,
           "settings": [
             {
@@ -4502,7 +4502,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.misc.gameplay.FuncraftGameplay",
           "name": "Funcraft",
           "description": "Gameplay for Funcraft",
-          "category": "MISC",
+          "category": "Misc",
           "multi": false,
           "settings": []
         },
@@ -4510,7 +4510,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.misc.gameplay.JartexGamePlay",
           "name": "Jartex",
           "description": "Gameplay for Jartex network",
-          "category": "MISC",
+          "category": "Misc",
           "multi": false,
           "settings": []
         }
@@ -4520,7 +4520,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.HackDetector",
       "name": "HackDetector",
       "description": "Grim-style local detection of other players' cheats",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -4622,7 +4622,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.HighJump",
       "name": "HighJump",
       "description": "Makes you jump higher",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": true,
       "settings": [
         {
@@ -4643,7 +4643,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.highjump.VanillaHighJump",
           "name": "Vanilla",
           "description": "Highjump for minecraft vanilla",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -4661,7 +4661,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.highjump.MineplexHighJump",
           "name": "Mineplex",
           "description": "Highjump for Mineplex",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -4691,7 +4691,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.highjump.MinibloxHighJump",
           "name": "Miniblox",
           "description": "HighJump for Miniblox",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -4709,7 +4709,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.highjump.HypixelHighJump",
           "name": "Hypixel",
           "description": "Highjump for Hypixel",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -4729,7 +4729,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.HitSounds",
       "name": "HitSounds",
       "description": "Changes the player hurting sounds client side.",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -4759,7 +4759,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.IRCClient",
       "name": "IRCClient",
       "description": "Connect IRC Server",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": [
         {
@@ -4792,7 +4792,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.IRCServer",
       "name": "IRCServer",
       "description": "Open a IRCServer",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": [
         {
@@ -4807,7 +4807,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.InfiniteAura",
       "name": "InfiniteAura",
       "description": "Basically infinite aura",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -4888,7 +4888,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.InfoHUD",
       "name": "Info HUD",
       "description": "Shows a bunch of usefull stuff",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": [
         {
@@ -4926,7 +4926,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.InteractRange",
       "name": "InteractRange",
       "description": "Allows you to interact farer away",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -4944,7 +4944,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.item.InvManager",
       "name": "InvManager",
       "description": "Drops all useless items from your inventory",
-      "category": "ITEM",
+      "category": "Item",
       "multi": false,
       "settings": [
         {
@@ -5045,7 +5045,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.InvMove",
       "name": "InvMove",
       "description": "Move while a screen is open",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": [
         {
@@ -5090,7 +5090,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.ItemPhysics",
       "name": "ItemPhysics",
       "description": "Better physics for items",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": [
         {
@@ -5126,7 +5126,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.Jargon",
       "name": "Jargon",
       "description": "Sends a randomly contructed message in chat",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": [
         {
@@ -5146,7 +5146,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.Jesus",
       "name": "Jesus",
       "description": "Where's the scientific proof?",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": false,
       "settings": [
         {
@@ -5171,7 +5171,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.KeyStrokes",
       "name": "KeyStrokes",
       "description": "Shows what keybind you are pressing",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": []
     },
@@ -5179,7 +5179,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.KillAura",
       "name": "KillAura",
       "description": "Automatically attacks entities",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -5439,7 +5439,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.LagRange",
       "name": "LagRange",
       "description": "Delay your outbound movement while approaching a target",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -5493,7 +5493,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.LongJump",
       "name": "LongJump",
       "description": "Makes you jump far away",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": true,
       "settings": [
         {
@@ -5531,7 +5531,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.longjump.NCPLongJump",
           "name": "NCP",
           "description": "Longjump for NoCheatPlus.",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -5580,7 +5580,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.longjump.CubecraftLongJump",
           "name": "Cubecraft",
           "description": "Longjump for Cubecraft.",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -5598,7 +5598,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.longjump.GrimLongJump",
           "name": "Grim",
           "description": "Timer + packet burst longjump for Grim.",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         }
@@ -5608,7 +5608,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.LowFire",
       "name": "LowFire",
       "description": "Makes the fire transparent when you're burning",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": []
     },
@@ -5616,7 +5616,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.MiniMap",
       "name": "MiniMap",
       "description": "Shows a mini map",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": []
     },
@@ -5624,7 +5624,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.MoreKB",
       "name": "MoreKB",
       "description": "Increases dealt knockback by resetting sprint with various strategies",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -5658,7 +5658,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.Murderer",
       "name": "Murderer",
       "description": "Detects murderer in murder mystery minigame on hypixel",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": [
         {
@@ -5679,7 +5679,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.MusicParticles",
       "name": "MusicParticles",
       "description": "Shows nice particles when music is playing",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": []
     },
@@ -5687,7 +5687,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.NameProtect",
       "name": "NameProtect",
       "description": "Useful for recording/streaming",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": [
         {
@@ -5702,7 +5702,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.jello.NameTags",
       "name": "NameTags",
       "description": "Render better name tags",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": [
         {
@@ -5729,7 +5729,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.NewChunks",
       "name": "NewChunks",
       "description": "Detects new chunks on non vanilla servers",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": []
     },
@@ -5737,7 +5737,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.NickNameDetector",
       "name": "NickNameDetector",
       "description": "Detect if a player has a custom name",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": []
     },
@@ -5745,7 +5745,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.NoFall",
       "name": "NoFall",
       "description": "Avoid you from getting fall damages",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": true,
       "settings": [
         {
@@ -5772,7 +5772,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.player.nofall.VanillaNoFall",
           "name": "Vanilla",
           "description": "Vanilla NoFall",
-          "category": "PLAYER",
+          "category": "Player",
           "multi": false,
           "settings": [
             {
@@ -5797,7 +5797,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.player.nofall.CancelNoFall",
           "name": "Cancel",
           "description": "Cancel NoFall",
-          "category": "PLAYER",
+          "category": "Player",
           "multi": false,
           "settings": []
         },
@@ -5805,7 +5805,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.player.nofall.HypixelNoFall",
           "name": "Hypixel",
           "description": "Hypixel NoFall",
-          "category": "PLAYER",
+          "category": "Player",
           "multi": false,
           "settings": []
         },
@@ -5813,7 +5813,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.player.nofall.Hypixel2NoFall",
           "name": "Hypixel2",
           "description": "2nd Hypixel NoFall",
-          "category": "PLAYER",
+          "category": "Player",
           "multi": false,
           "settings": []
         },
@@ -5821,7 +5821,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.player.nofall.AACNoFall",
           "name": "AAC",
           "description": "NoFall for AAC",
-          "category": "PLAYER",
+          "category": "Player",
           "multi": false,
           "settings": []
         },
@@ -5829,7 +5829,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.player.nofall.NCPSpigotNoFall",
           "name": "NCPSpigot",
           "description": "NoFall for NCP (Spigot)",
-          "category": "PLAYER",
+          "category": "Player",
           "multi": false,
           "settings": []
         },
@@ -5837,7 +5837,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.player.nofall.OldHypixelNoFall",
           "name": "OldHypixel",
           "description": "Old Hypixel NoFall",
-          "category": "PLAYER",
+          "category": "Player",
           "multi": false,
           "settings": []
         },
@@ -5845,7 +5845,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.player.nofall.VanillaLegitNoFall",
           "name": "VanillaLegit",
           "description": "Legit version of Vanilla NoFall",
-          "category": "PLAYER",
+          "category": "Player",
           "multi": false,
           "settings": []
         },
@@ -5853,7 +5853,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.player.nofall.VerusNoFall",
           "name": "Verus",
           "description": "Verus NoFall",
-          "category": "PLAYER",
+          "category": "Player",
           "multi": false,
           "settings": []
         },
@@ -5861,7 +5861,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.player.nofall.VulcanPhaseNoFall",
           "name": "VulcanPhase",
           "description": "Vulcan Phase NoFall",
-          "category": "PLAYER",
+          "category": "Player",
           "multi": false,
           "settings": []
         }
@@ -5871,7 +5871,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.NoHurtCam",
       "name": "NoHurtCam",
       "description": "Disables the hurt animation",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": []
     },
@@ -5879,7 +5879,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.NoServerInfo",
       "name": "NoServerInfo",
       "description": "Hides the server scoreboard and boss bar at top",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": []
     },
@@ -5887,7 +5887,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.NoSlow",
       "name": "NoSlow",
       "description": "Stops slowdown when using an item",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": false,
       "settings": [
         {
@@ -5981,7 +5981,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.NoViewReset",
       "name": "NoViewReset",
       "description": "Prevents the server from resetting your client yaw/pitch",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": []
     },
@@ -5989,7 +5989,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.NoteblockPlayer",
       "name": "NoteblockPlayer",
       "description": "Plays noteblocks! Needs NBS files in sigma5/nbs",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": [
         {
@@ -6007,7 +6007,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.Nuker",
       "name": "Nuker",
       "description": "Destroys blocks around you",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": [
         {
@@ -6070,7 +6070,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.OldHitting",
       "name": "OldHitting",
       "description": "Reverts to 1.7/1.8 hitting",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": [
         {
@@ -6124,7 +6124,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.PacketDumper",
       "name": "Packet dumper",
       "description": "Dumps packets sent to and fro from the client and server",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": []
     },
@@ -6132,7 +6132,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.PacketEssentials",
       "name": "PacketEssentials",
       "description": "Ignores all types of junk cosmetic packets to improve fps",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": []
     },
@@ -6140,7 +6140,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.Parkour",
       "name": "Parkour",
       "description": "Automatically jumps at the edge of blocks",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": []
     },
@@ -6148,7 +6148,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.Phase",
       "name": "Phase",
       "description": "Allows you to go through blocks",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": true,
       "settings": [
         {
@@ -6172,7 +6172,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.phase.FullBlockPhase",
           "name": "FullBlock",
           "description": "Basic phase",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -6180,7 +6180,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.phase.NCPPhase",
           "name": "NCP",
           "description": "Phase for NCP anticheat",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6195,7 +6195,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.phase.NoClipPhase",
           "name": "NoClip",
           "description": "NoClip phase",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -6203,7 +6203,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.phase.UnfullPhase",
           "name": "Unfull",
           "description": "Weird Hypixel VClip for some blocks",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -6211,7 +6211,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.phase.VClipPhase",
           "name": "VClip",
           "description": "Vclip phase (click shift)",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6229,7 +6229,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.phase.VanillaPhase",
           "name": "Vanilla",
           "description": "Vanilla phase",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -6237,7 +6237,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.phase.MinibloxPhase",
           "name": "Miniblox",
           "description": "Phase for Miniblox",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         }
@@ -6247,7 +6247,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.PortalGodMode",
       "name": "PortalGodMode",
       "description": "Makes you invulnerable when you go through a portal and stay in it",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": []
     },
@@ -6255,7 +6255,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.Projectiles",
       "name": "Projectiles",
       "description": "Predict the path of a projectile",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": []
     },
@@ -6263,7 +6263,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.Radar",
       "name": "Radar",
       "description": "Aircraft style threat radar",
-      "category": "GUI",
+      "category": "Gui",
       "multi": true,
       "settings": [
         {
@@ -6374,7 +6374,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.radar.WarThunderRadar",
           "name": "WarThunder",
           "description": "War Thunder style RWR + TWS radar",
-          "category": "GUI",
+          "category": "Gui",
           "multi": false,
           "settings": []
         },
@@ -6382,7 +6382,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.radar.WarThunderRadar",
           "name": "RWR",
           "description": "Radar warning receiver only",
-          "category": "GUI",
+          "category": "Gui",
           "multi": false,
           "settings": []
         },
@@ -6390,7 +6390,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.radar.WarThunderRadar",
           "name": "TWS",
           "description": "Track while scan B-scope only",
-          "category": "GUI",
+          "category": "Gui",
           "multi": false,
           "settings": []
         }
@@ -6400,7 +6400,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.RearView",
       "name": "RearView",
       "description": "See behind you",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": [
         {
@@ -6430,7 +6430,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.Regen",
       "name": "Regen",
       "description": "Regenerates hearts faster than ever (1.8 only)",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -6454,7 +6454,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.SafeWalk",
       "name": "SafeWalk",
       "description": "Doesn't let you run off edges",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": false,
       "settings": []
     },
@@ -6462,7 +6462,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.Search",
       "name": "Search",
       "description": "Searches blocks through the world",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": [
         {
@@ -6510,7 +6510,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.ServerCrasher",
       "name": "ServerCrasher",
       "description": "Crashes a server",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": [
         {
@@ -6533,7 +6533,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.ShulkerInfo",
       "name": "ShulkerInfo",
       "description": "Shows shulker information",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": []
     },
@@ -6541,7 +6541,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.Sneak",
       "name": "Sneak",
       "description": "Always sneaks",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": []
     },
@@ -6549,7 +6549,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.Spammer",
       "name": "Spammer",
       "description": "Spam a message",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": [
         {
@@ -6573,7 +6573,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.Speed",
       "name": "Speed",
       "description": "Vroom vroom",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": true,
       "settings": [
         {
@@ -6612,7 +6612,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.VanillaSpeed",
           "name": "Vanilla",
           "description": "Vanilla speed",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6636,7 +6636,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.UpdatedNCPSpeed",
           "name": "UpdatedNCP",
           "description": "Speed for UpdatedNCP",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6656,7 +6656,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.HypixelSpeed",
           "name": "Hypixel",
           "description": "Speed for Hypixel",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6689,7 +6689,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.HypixelNewSpeed",
           "name": "HypixelNew",
           "description": "Speed for Hypixel",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -6697,7 +6697,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.AACSpeed",
           "name": "AAC",
           "description": "Speed for AAC",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6729,7 +6729,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.GrimSpeed",
           "name": "Grim",
           "description": "Speed for Grim-AntiCheat",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6747,7 +6747,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.SlowHopSpeed",
           "name": "SlowHop",
           "description": "SlowHop speed",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6762,7 +6762,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.NCPSpeed",
           "name": "NCP",
           "description": "Speed for NCP",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6777,7 +6777,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.LegitSpeed",
           "name": "Legit",
           "description": "Legit Sprint jumping.",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6798,7 +6798,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.CubecraftSpeed",
           "name": "Cubecraft",
           "description": "Speed for Cubecraft",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6833,7 +6833,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.YPortSpeed",
           "name": "YPort",
           "description": "YPort speed",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6858,7 +6858,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.BoostSpeed",
           "name": "Boost",
           "description": "Boost Speed",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6926,7 +6926,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.VerusSpeed",
           "name": "Verus",
           "description": "Speed for Verus.",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -6977,7 +6977,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.VulcanSpeed",
           "name": "Vulcan",
           "description": "Vulcan speed",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -6985,7 +6985,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.LowHopSpeed",
           "name": "LowHop",
           "description": "Low-hop speed",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -7000,7 +7000,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.speed.InvadedSpeed",
           "name": "Invaded",
           "description": "Speed for Invadedlands",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -7020,7 +7020,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.Spider",
       "name": "Spider",
       "description": "Climp walls like spiders",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": true,
       "settings": [
         {
@@ -7040,7 +7040,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.spider.VanillaSpider",
           "name": "Vanilla",
           "description": "Spider for Vanilla",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -7058,7 +7058,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.spider.JumpSpider",
           "name": "Jump",
           "description": "Jump spider",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -7082,7 +7082,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.spider.MinemenSpider",
           "name": "Minemen",
           "description": "Minemen spider",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -7111,7 +7111,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.StaffRepealer",
       "name": "StaffRepealer",
       "description": "Repeals hypixel's staff ban laws with a simple rage quit!",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": []
     },
@@ -7119,7 +7119,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.Step",
       "name": "Step",
       "description": "Allows you to step up more than 0.5 block",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": true,
       "settings": [
         {
@@ -7141,7 +7141,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.step.VanillaStep",
           "name": "Vanilla",
           "description": "Step for Vanilla",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -7159,7 +7159,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.step.HypixelStep",
           "name": "Hypixel",
           "description": "Step for Hypixel",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -7186,7 +7186,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.step.NCPStep",
           "name": "NCP",
           "description": "Step for NCP",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -7213,7 +7213,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.step.AACStep",
           "name": "AAC",
           "description": "Step for AAC",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": []
         },
@@ -7221,7 +7221,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.movement.step.SpiderStep",
           "name": "Spider",
           "description": "Step for Spider",
-          "category": "MOVEMENT",
+          "category": "Movement",
           "multi": false,
           "settings": [
             {
@@ -7243,7 +7243,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.Strafe",
       "name": "Strafe",
       "description": "Strafe in mid air",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": false,
       "settings": []
     },
@@ -7251,7 +7251,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.Streaming",
       "name": "Streaming",
       "description": "Useful module when recording or streaming",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": [
         {
@@ -7284,7 +7284,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.Stuck",
       "name": "Stuck",
       "description": "Stuck you move",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": false,
       "settings": [
         {
@@ -7302,7 +7302,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.TabGUI",
       "name": "TabGUI",
       "description": "Manage mods without opening the ClickGUI",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": []
     },
@@ -7310,7 +7310,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.TargetHUD",
       "name": "TargetHud",
       "description": "Target HUD",
-      "category": "GUI",
+      "category": "Gui",
       "multi": true,
       "settings": [
         {
@@ -7439,7 +7439,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.TargetStrafe",
       "name": "TargetStrafe",
       "description": "Allows you to strafe arround targets with speed",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": false,
       "settings": [
         {
@@ -7498,7 +7498,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.Teams",
       "name": "Teams",
       "description": "Avoid combat module to target your team mates",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": false,
       "settings": [
         {
@@ -7513,7 +7513,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.Timer",
       "name": "Timer",
       "description": "Speeds up the world's timer",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": [
         {
@@ -7531,7 +7531,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.Tracers",
       "name": "Tracers",
       "description": "Shows players",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": [
         {
@@ -7547,7 +7547,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.misc.Unstuck",
       "name": "Unstuck",
       "description": "Toggle this when an anticheat freeze you mid-air",
-      "category": "MISC",
+      "category": "Misc",
       "multi": false,
       "settings": [
         {
@@ -7565,7 +7565,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.movement.VClip",
       "name": "VClip",
       "description": "Climp Walls like spiders!",
-      "category": "MOVEMENT",
+      "category": "Movement",
       "multi": false,
       "settings": []
     },
@@ -7573,7 +7573,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.combat.WTap",
       "name": "WTap",
       "description": "Resets sprint with human-like timing to increase dealt knockback",
-      "category": "COMBAT",
+      "category": "Combat",
       "multi": true,
       "settings": [
         {
@@ -7592,7 +7592,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.wtap.NormalWTap",
           "name": "Normal",
           "description": "Uses a conservative one-tick sprint reset after valid attacks",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": []
         },
@@ -7600,7 +7600,7 @@
           "class": "com.mentalfrostbyte.jello.module.impl.combat.wtap.LegitWTap",
           "name": "Legit",
           "description": "Performs a real one-tick forward-key release after valid attacks",
-          "category": "COMBAT",
+          "category": "Combat",
           "multi": false,
           "settings": []
         }
@@ -7610,7 +7610,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.jello.Waypoints",
       "name": "Waypoints",
       "description": "Renders waypoints you added in Jello maps",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": [
         {
@@ -7625,7 +7625,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.world.Weather",
       "name": "Weather",
       "description": "Removes rain and changes the world's time",
-      "category": "WORLD",
+      "category": "World",
       "multi": false,
       "settings": [
         {
@@ -7655,7 +7655,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.player.XCarry",
       "name": "XCarry",
       "description": "Allows you to carry more items in your inventory",
-      "category": "PLAYER",
+      "category": "Player",
       "multi": false,
       "settings": []
     },
@@ -7663,7 +7663,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.render.XRay",
       "name": "XRay",
       "description": "Shows ores",
-      "category": "RENDER",
+      "category": "Render",
       "multi": false,
       "settings": []
     },
@@ -7671,7 +7671,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.YsmGUI",
       "name": "YSM",
       "description": "Open the OpenYSM model manager",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": []
     },
@@ -7679,7 +7679,7 @@
       "class": "com.mentalfrostbyte.jello.module.impl.gui.jello.YsmActionsGUI",
       "name": "YSM Actions",
       "description": "Open the OpenYSM action wheel",
-      "category": "GUI",
+      "category": "Gui",
       "multi": false,
       "settings": []
     }

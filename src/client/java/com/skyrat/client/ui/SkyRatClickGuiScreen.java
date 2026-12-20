@@ -20,11 +20,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 
 /**
- * SigmaClient's Jello ClickGuiScreen. Category panels are laid out in the same
- * order and positions as the original, with the same module rows, hover
- * animation, scrolling, panel dragging and settings overlay. The full Jello
- * module catalog is shown; only the ported KeyStrokes module has gameplay-side
- * behaviour, all other entries keep their UI state.
+ * SigmaClient's Jello ClickGuiScreen. The category panels, entry animation,
+ * per-child scale/offset, module rows, hover animation, scrolling, panel
+ * dragging and settings overlay follow the original Jello ClickGuiScreen.
  */
 public final class SkyRatClickGuiScreen extends Screen {
 	private static final int PANEL_WIDTH = 200;
@@ -38,7 +36,14 @@ public final class SkyRatClickGuiScreen extends Screen {
 	private final List<CategoryPanel> panels = new ArrayList<>();
 	private final UiAnim animation = new UiAnim(450, 125);
 
-	private boolean closing;
+	/*
+	 * Sigma's ClickGuiScreen keeps two booleans around its 450/125 ms animation.
+	 * animationCompleted is true while the screen is opening or closing, and
+	 * animationStarted switches the Animation direction exactly like the original.
+	 */
+	private boolean animationStarted;
+	private boolean animationCompleted = true;
+
 	private CategoryPanel draggingPanel;
 	private float dragOffsetX;
 	private float dragOffsetY;
@@ -47,8 +52,10 @@ public final class SkyRatClickGuiScreen extends Screen {
 	private int mouseY;
 	private String notice;
 	private long noticeUntil;
-	private long lastFrameNanos;
-	private float frameFactor;
+	private float ircHoverProgress;
+	private float moreHoverProgress;
+	private boolean ircHovered;
+	private boolean moreHovered;
 
 	public SkyRatClickGuiScreen() {
 		super(Component.literal("JelloScreen"));
@@ -87,21 +94,73 @@ public final class SkyRatClickGuiScreen extends Screen {
 		graphics.blurBeforeThisStratum();
 	}
 
-	private boolean fullyOpen() {
-		return this.animation.calcPercent() >= 0.999F;
+	/*
+	 * ClickGuiScreen's own animation state machine. It mirrors updatePanelDimensions
+	 * of the original: while an animation is running it advances toward the current
+	 * target and closes the screen when the reverse animation reaches zero.
+	 */
+	private boolean updateAnimation() {
+		if (this.animationCompleted) {
+			UiAnim.Direction direction = this.animation.getDirection();
+			this.animation.changeDirection(!this.animationStarted
+					? UiAnim.Direction.FORWARDS
+					: UiAnim.Direction.BACKWARDS);
+
+			if (this.animation.calcPercent() <= 0.0F && this.animationStarted) {
+				this.animationStarted = false;
+				return this.handleAnimationCompletion(false);
+			}
+			if (this.animation.calcPercent() >= 1.0F && this.animation.getDirection() == direction) {
+				this.animationStarted = true;
+				return this.handleAnimationCompletion(true);
+			}
+		}
+		return false;
+	}
+
+	private boolean handleAnimationCompletion(boolean started) {
+		this.animationCompleted = false;
+		return !started;
+	}
+
+	/** ClickGuiScreen.keyPressed's toggle logic for Escape and its key bind. */
+	private void toggleScreenAnimation() {
+		if (this.animationCompleted) {
+			this.animationStarted = !this.animationStarted;
+		}
+		this.animationCompleted = true;
+	}
+
+	/** ClickGuiScreen.method13317. */
+	private float method13317(float progress, float segment) {
+		if (this.animation.getDirection() == UiAnim.Direction.BACKWARDS) {
+			float inv = 1.0F - progress;
+			return 1.0F - inv * inv;
+		}
+		return (float) (Math.pow(2.0, -10.0F * progress)
+				* Math.sin((double) (progress - segment / 4.0F) * (Math.PI * 2.0) / (double) segment) + 1.0);
+	}
+
+	private float alphaFactor() {
+		float progress = this.animation.calcPercent();
+		if (this.animationCompleted && !this.animationStarted) {
+			return this.method13317(progress, 0.8F) * 0.5F + 0.5F;
+		}
+		if (!this.animationCompleted) {
+			return 1.0F;
+		}
+		return this.method13317(progress, 1.0F);
+	}
+
+	/** EasingFunctions.easeOutBack(progress, 0, 1, 1). */
+	private float easeOutBack(float progress) {
+		float s = 1.70158F;
+		float ratio = progress - 1.0F;
+		return ratio * ratio * ((s + 1.0F) * ratio + s) + 1.0F;
 	}
 
 	private boolean interactive() {
-		return this.fullyOpen() && !this.closing;
-	}
-
-	private void beginClosing() {
-		if (this.closing) {
-			return;
-		}
-		this.closing = true;
-		this.animation.changeDirection(UiAnim.Direction.BACKWARDS);
-		this.draggingPanel = null;
+		return !this.animationCompleted;
 	}
 
 	/** Called by the settings overlay after it edits a setting. */
@@ -114,19 +173,16 @@ public final class SkyRatClickGuiScreen extends Screen {
 		if (this.settingsOverlay != null && this.settingsOverlay.isFinished()) {
 			this.settingsOverlay = null;
 		}
-		if (this.closing && this.animation.calcPercent() <= 0.001F) {
-			this.mc.gui.setScreen(null);
-		}
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		long now = System.nanoTime();
-		if (this.lastFrameNanos != 0L) {
-			float elapsed = (now - this.lastFrameNanos) / 1.810361E7F / 2.0F;
-			this.frameFactor = Math.max(0.0F, Math.min(10.0F, elapsed));
+		if (this.updateAnimation()) {
+			// As in ClickGuiScreen.handleAnimationCompletion, the screen is gone as soon
+			// as the closing animation completes, before it can render another frame.
+			this.mc.gui.setScreen(null);
+			return;
 		}
-		this.lastFrameNanos = now;
 
 		int width = this.mc.getWindow().getScreenWidth();
 		int height = this.mc.getWindow().getScreenHeight();
@@ -134,26 +190,49 @@ public final class SkyRatClickGuiScreen extends Screen {
 			return;
 		}
 		float scale = Ui.screenScale(this.mc);
-		this.mouseX = (int) (graphics.mouseX() / scale);
-		this.mouseY = (int) (graphics.mouseY() / scale);
-		float openPercent = this.animation.calcPercent();
-		this.updateHover(openPercent);
+		this.mouseX = Math.round(graphics.mouseX() / scale);
+		this.mouseY = Math.round(graphics.mouseY() / scale);
+
+		float alphaFactor = this.alphaFactor();
+		this.updateHover(width, height);
 
 		Ui.pushScaled(graphics, scale);
-		Ui.rect(graphics, 0.0F, 0.0F, width, height, Ui.applyAlpha(Ui.DEEP_TEAL, 0.2F * openPercent));
 
-		// Opening zoom: children are 1.5x at percent 0 and 1.0x at percent 1.
-		float zoom = 1.0F + 0.5F * (1.0F - openPercent);
-		graphics.pose().pushMatrix();
-		graphics.pose().translate(width / 2.0F, height / 2.0F);
-		graphics.pose().scale(zoom, zoom);
-		graphics.pose().translate(-width / 2.0F, -height / 2.0F);
-		for (CategoryPanel panel : this.panels) {
-			this.drawPanel(graphics, panel, openPercent);
+		/*
+		 * ClickGuiScreen.draw: the deep teal dim uses the ClickGUI animation's base
+		 * factor. Only afterwards does an open SettingGroup zoom and dim the other
+		 * children (alphaFactor *= 1.0 + easeOutBack * 0.2, fadeAmount -= 0.1).
+		 */
+		Ui.rect(graphics, 0.0F, 0.0F, width, height,
+				Ui.applyAlpha(Ui.DEEP_TEAL, 0.2F * alphaFactor));
+
+		float fadeAmount = 1.0F;
+		if (this.settingsOverlay != null) {
+			float settingPercent = this.settingsOverlay.mainUiPercent();
+			float settingEase = this.settingsOverlay.isClosing()
+					? settingPercent * settingPercent * settingPercent
+					: this.easeOutBack(settingPercent);
+			fadeAmount -= settingPercent * 0.1F;
+			alphaFactor *= 1.0F + settingEase * 0.2F;
 		}
-		this.drawAuxButtons(graphics, width, height, openPercent);
-		graphics.pose().popMatrix();
+		float childAlpha = Math.min(1.0F, alphaFactor) * fadeAmount;
 
+		float childScale = 1.5F - alphaFactor * 0.5F;
+		for (CategoryPanel panel : this.panels) {
+			float centerX = panel.x + PANEL_WIDTH / 2.0F;
+			float centerY = panel.y + PANEL_HEIGHT / 2.0F;
+			int offsetX = (int) ((centerX - width / 2.0F) * (1.0F - alphaFactor) * 0.5F);
+			int offsetY = (int) ((centerY - height / 2.0F) * (1.0F - alphaFactor) * 0.5F);
+
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(offsetX, offsetY);
+			graphics.pose().translate(centerX, centerY);
+			graphics.pose().scale(childScale, childScale);
+			graphics.pose().translate(-centerX, -centerY);
+			this.drawPanel(graphics, panel, childAlpha);
+			graphics.pose().popMatrix();
+		}
+		this.drawAuxButtons(graphics, width, height, childAlpha);
 		Ui.popScaled(graphics);
 
 		if (this.settingsOverlay != null) {
@@ -168,13 +247,29 @@ public final class SkyRatClickGuiScreen extends Screen {
 		float ircX = width - 132.0F;
 		float moreX = width - 69.0F;
 		float buttonY = height - 55.0F;
-		boolean ircHovered = Ui.inside(this.mouseX, this.mouseY, ircX, buttonY, 55, 41);
+
+		/*
+		 * The IRC Button uses a ColorHelper with equal light-greyish-blue primary and
+		 * secondary RGB values. RenderUtil2.applyAlpha overrides the blended alpha
+		 * with the primary alpha (0.10), so the rounded background stays at 10%
+		 * opacity independent of hover. Its text is drawn at full opacity.
+		 */
 		Ui.roundRect(graphics, ircX, buttonY, 55.0F, 41.0F, 12.0F,
-				Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE, (ircHovered ? 0.2F : 0.13F) * alpha));
+				Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE, 0.10F * alpha));
 		UiFont.text(graphics, this.mc, UiFont.LIGHT_18, "IRC", ircX + 27.5F, buttonY + 20.5F,
 				Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE, alpha), UiFont.H.CENTER, UiFont.V.CENTER, false);
+
+		/*
+		 * SmallImage "more" button: primary is light-greyish-blue at 30% alpha,
+		 * secondary is the same RGB darkened by 10%. The hover progress shifts
+		 * between the two, while the final alpha remains 30% of the child alpha.
+		 */
+		float moreVar4 = !this.moreHovered ? 0.3F : Math.max(alpha * this.moreHoverProgress, 0.0F);
+		int morePrimary = Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE, 0.3F);
+		int moreSecondary = Ui.multiplyRgb(Ui.LIGHT_GREYISH_BLUE, 0.9F);
+		int moreColor = Ui.shiftTowardsOther(morePrimary, moreSecondary, 1.0F - moreVar4);
 		Ui.blit(graphics, Ui.OPTIONS, moreX, buttonY, 55.0F, 41.0F,
-				Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE, 0.3F * alpha));
+				Ui.applyAlpha(moreColor, 0.3F * alpha));
 	}
 
 	private void drawNotice(GuiGraphicsExtractor graphics, int width, int height) {
@@ -195,9 +290,9 @@ public final class SkyRatClickGuiScreen extends Screen {
 		this.noticeUntil = Util.getMillis() + 2600L;
 	}
 
-	private void updateHover(float openPercent) {
+	private void updateHover(int width, int height) {
 		long nowMs = System.currentTimeMillis();
-		boolean canHover = openPercent >= 0.999F && !this.closing && this.settingsOverlay == null;
+		boolean canHover = this.settingsOverlay == null;
 		CategoryPanel topPanel = null;
 		if (canHover) {
 			for (int i = this.panels.size() - 1; i >= 0; i--) {
@@ -208,37 +303,69 @@ public final class SkyRatClickGuiScreen extends Screen {
 				}
 			}
 		}
+
 		for (CategoryPanel panel : this.panels) {
-			boolean overList = Ui.inside(this.mouseX, this.mouseY, panel.x, panel.y + HEADER_HEIGHT,
-					PANEL_WIDTH, LIST_HEIGHT);
-			boolean overBar = topPanel == panel && Ui.inside(this.mouseX, this.mouseY, panel.x + PANEL_WIDTH - 16,
-					panel.y + HEADER_HEIGHT + 5, 11, LIST_HEIGHT - 10);
-			for (int i = 0; i < panel.modules.size(); i++) {
-				int rowTop = panel.y + HEADER_HEIGHT - panel.scroll + i * ROW_HEIGHT;
-				boolean hovered = canHover && topPanel == panel && overList && !overBar
-						&& this.mouseY >= rowTop && this.mouseY < rowTop + ROW_HEIGHT
-						&& rowTop + ROW_HEIGHT > panel.y + HEADER_HEIGHT && rowTop < panel.y + PANEL_HEIGHT;
-				float delta = hovered ? 0.1F : -0.1F;
-				panel.hover[i] = Math.max(0.0F, Math.min(1.0F, panel.hover[i] + delta));
+			int contentHeight = panel.modules.size() * ROW_HEIGHT;
+			boolean scrollable = contentHeight > LIST_HEIGHT;
+			boolean overList = canHover && topPanel == panel
+					&& Ui.inside(this.mouseX, this.mouseY, panel.x, panel.y + HEADER_HEIGHT,
+							PANEL_WIDTH, LIST_HEIGHT);
+			boolean overBar = canHover && topPanel == panel && scrollable
+					&& Ui.inside(this.mouseX, this.mouseY, panel.x + PANEL_WIDTH - 16,
+							panel.y + HEADER_HEIGHT + 5, 11, LIST_HEIGHT - 10);
+
+			int hoveredRow = -1;
+			if (overList && !overBar) {
+				int index = (int) ((this.mouseY - (panel.y + HEADER_HEIGHT) + panel.scroll) / ROW_HEIGHT);
+				if (index >= 0 && index < panel.modules.size()) {
+					int rowTop = panel.y + HEADER_HEIGHT - panel.scroll + index * ROW_HEIGHT;
+					if (this.mouseY >= rowTop && this.mouseY < rowTop + ROW_HEIGHT
+							&& rowTop + ROW_HEIGHT > panel.y + HEADER_HEIGHT && rowTop < panel.y + PANEL_HEIGHT) {
+						hoveredRow = index;
+					}
+				}
 			}
-			boolean show = (topPanel == panel && overBar) || nowMs < panel.scrollShownUntil;
-			panel.scrollFade = Math.max(0.0F, Math.min(1.0F, panel.scrollFade + (show ? 0.05F : -0.05F)));
+			panel.hoveredRow = hoveredRow;
+
+			for (int i = 0; i < panel.modules.size(); i++) {
+				float delta = i == hoveredRow ? 0.1F : -0.1F;
+				panel.hoverProgress[i] = Math.max(0.0F, Math.min(1.0F, panel.hoverProgress[i] + delta));
+			}
+
+			// Button.field20909 is and-ed with field20908 in CustomGuiScreen, so a
+			// pressed row loses its pressed state as soon as the pointer leaves it.
+			if (panel.pressedRow != -1 && panel.pressedRow != hoveredRow) {
+				panel.pressedRow = -1;
+			}
+
+			boolean overBarOrRecent = (canHover && topPanel == panel && overBar) || nowMs < panel.scrollShownUntil;
+			panel.scrollFade = Math.max(0.0F, Math.min(1.0F,
+					panel.scrollFade + (overBarOrRecent ? 0.05F : -0.05F)));
 		}
+
+		boolean overIrc = canHover && Ui.inside(this.mouseX, this.mouseY, width - 132.0F, height - 55.0F, 55, 41);
+		boolean overMore = canHover && Ui.inside(this.mouseX, this.mouseY, width - 69.0F, height - 55.0F, 55, 41);
+		this.ircHovered = overIrc;
+		this.moreHovered = overMore;
+		this.ircHoverProgress = Math.max(0.0F, Math.min(1.0F,
+				this.ircHoverProgress + (overIrc ? 0.1F : -0.1F)));
+		this.moreHoverProgress = Math.max(0.0F, Math.min(1.0F,
+				this.moreHoverProgress + (overMore ? 0.1F : -0.1F)));
 	}
 
 	private void drawPanel(GuiGraphicsExtractor graphics, CategoryPanel panel, float alpha) {
-		Minecraft mc = this.mc;
 		int x = panel.x;
 		int y = panel.y;
 		int width = PANEL_WIDTH;
 		int height = PANEL_HEIGHT;
 
-		// Soft outer glow and the translucent white header/body (PanelGroup.draw).
+		// PanelGroup.draw: soft white glow, 90% header, opaque body, LightFont25 title.
 		Ui.shadowRect(graphics, x, y, width, height, 20.0F, alpha);
 		Ui.rect(graphics, x, y, width, HEADER_HEIGHT,
 				Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE, Math.min(1.0F, alpha * 0.9F)));
-		Ui.rect(graphics, x, y + HEADER_HEIGHT, width, height - HEADER_HEIGHT, Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE, alpha));
-		UiFont.text(graphics, mc, UiFont.LIGHT_25, panel.category, x + 20.0F, y + 30.0F,
+		Ui.rect(graphics, x, y + HEADER_HEIGHT, width, height - HEADER_HEIGHT,
+				Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE, alpha));
+		UiFont.text(graphics, this.mc, UiFont.LIGHT_25, panel.category, x + 20.0F, y + 30.0F,
 				Ui.applyAlpha(Ui.DEEP_TEAL, alpha * 0.5F), UiFont.H.LEFT, UiFont.V.CENTER, false);
 
 		Ui.scissor(graphics, x, y + HEADER_HEIGHT, x + width, y + height);
@@ -250,15 +377,26 @@ public final class SkyRatClickGuiScreen extends Screen {
 				continue;
 			}
 			boolean enabled = module.isEnabled();
+			boolean hovered = panel.hoveredRow == i;
+			boolean pressed = panel.pressedRow == i;
+
+			/*
+			 * Button.draw: at rest 0.3, pressed 1.5, otherwise the stored hover
+			 * progress multiplied by the partial ticks of the row. The latter is the
+			 * panel partial ticks squared (PanelGroup -> ModListView -> Button).
+			 */
+			float var4 = !hovered ? 0.3F
+					: (pressed ? 1.5F : Math.max(contentAlpha * panel.hoverProgress[i], 0.0F));
 			int primary = enabled ? Ui.MODULE_ON : Ui.MODULE_OFF;
 			int secondary = enabled ? Ui.MODULE_ON_SECONDARY : Ui.MODULE_OFF_SECONDARY;
-			float var4 = panel.hover[i] > 0.0F ? panel.hover[i] : 0.3F;
 			int rowColor = Ui.shiftTowardsOther(primary, secondary, 1.0F - var4);
 			rowColor = Ui.applyAlpha(rowColor, Ui.alpha(primary) * contentAlpha);
 			Ui.rect(graphics, x, rowTop, width, ROW_HEIGHT, rowColor);
+
 			int textColor = enabled ? Ui.LIGHT_GREYISH_BLUE : Ui.DEEP_TEAL;
-			UiFont.text(graphics, mc, UiFont.LIGHT_20, module.name, x + (enabled ? 30.0F : 22.0F),
-					rowTop + ROW_HEIGHT / 2.0F, Ui.applyAlpha(textColor, contentAlpha), UiFont.H.LEFT, UiFont.V.CENTER, false);
+			UiFont.text(graphics, this.mc, UiFont.LIGHT_20, module.name, x + (enabled ? 30.0F : 22.0F),
+					rowTop + ROW_HEIGHT / 2.0F, Ui.applyAlpha(textColor, contentAlpha),
+					UiFont.H.LEFT, UiFont.V.CENTER, false);
 		}
 
 		if (panel.scroll > 0) {
@@ -270,8 +408,9 @@ public final class SkyRatClickGuiScreen extends Screen {
 		if (contentHeight > LIST_HEIGHT) {
 			int barX = x + width - 16;
 			int barY = y + HEADER_HEIGHT + 5;
-			Ui.scrollbar(graphics, barX, barY, 11, LIST_HEIGHT - 10, panel.scrollFade * contentAlpha, LIST_HEIGHT,
-					contentHeight, panel.scroll, Ui.inside(this.mouseX, this.mouseY, barX, barY, 11, LIST_HEIGHT - 10));
+			Ui.scrollbar(graphics, barX, barY, 11, LIST_HEIGHT - 10, panel.scrollFade * contentAlpha,
+					LIST_HEIGHT, contentHeight, panel.scroll,
+					Ui.inside(this.mouseX, this.mouseY, barX, barY, 11, LIST_HEIGHT - 10));
 		}
 		graphics.disableScissor();
 	}
@@ -321,13 +460,18 @@ public final class SkyRatClickGuiScreen extends Screen {
 			if (mouseY >= panel.y + HEADER_HEIGHT) {
 				int index = (int) ((mouseY - (panel.y + HEADER_HEIGHT) + panel.scroll) / ROW_HEIGHT);
 				if (index >= 0 && index < panel.modules.size()) {
-					SkyRatModule module = panel.modules.get(index);
-					if (event.isRightMouse()) {
-						this.settingsOverlay = new SkyRatSettingsOverlay(this, module);
-					} else {
-						module.toggle();
+					int rowTop = panel.y + HEADER_HEIGHT - panel.scroll + index * ROW_HEIGHT;
+					if (mouseY >= rowTop && mouseY < rowTop + ROW_HEIGHT
+							&& rowTop + ROW_HEIGHT > panel.y + HEADER_HEIGHT && rowTop < panel.y + PANEL_HEIGHT) {
+						SkyRatModule module = panel.modules.get(index);
+						if (event.isRightMouse()) {
+							this.settingsOverlay = new SkyRatSettingsOverlay(this, module);
+						} else {
+							panel.pressedRow = index;
+							module.toggle();
+						}
+						return true;
 					}
-					return true;
 				}
 			}
 			return true;
@@ -344,6 +488,9 @@ public final class SkyRatClickGuiScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
+		for (CategoryPanel panel : this.panels) {
+			panel.pressedRow = -1;
+		}
 		if (this.settingsOverlay != null) {
 			this.settingsOverlay.mouseReleased();
 			return true;
@@ -403,13 +550,12 @@ public final class SkyRatClickGuiScreen extends Screen {
 	public boolean keyPressed(KeyEvent event) {
 		boolean escape = event.isEscape();
 		boolean guiKey = this.isClickGuiKey(event);
-		if (this.closing) {
-			return true;
-		}
+
 		if (this.settingsOverlay != null) {
 			this.settingsOverlay.keyPressed(event);
 			if (escape) {
-				this.beginClosing();
+				this.settingsOverlay.requestClose();
+				this.toggleScreenAnimation();
 				return true;
 			}
 			if (guiKey) {
@@ -419,7 +565,7 @@ public final class SkyRatClickGuiScreen extends Screen {
 			return true;
 		}
 		if (escape || guiKey) {
-			this.beginClosing();
+			this.toggleScreenAnimation();
 			return true;
 		}
 		return super.keyPressed(event);
@@ -448,7 +594,9 @@ public final class SkyRatClickGuiScreen extends Screen {
 		private int x;
 		private int y;
 		private final List<SkyRatModule> modules;
-		private final float[] hover;
+		private final float[] hoverProgress;
+		private int hoveredRow = -1;
+		private int pressedRow = -1;
 		private int scroll;
 		private float scrollFade;
 		private long scrollShownUntil;
@@ -458,7 +606,7 @@ public final class SkyRatClickGuiScreen extends Screen {
 			this.x = x;
 			this.y = y;
 			this.modules = modules;
-			this.hover = new float[modules.size()];
+			this.hoverProgress = new float[modules.size()];
 		}
 	}
 }
