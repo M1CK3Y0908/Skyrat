@@ -143,18 +143,26 @@ tasks.named('jar') {
 
 def finalClientJar = layout.buildDirectory.file("libs/Sigma-${minecraftVersion}-client.jar")
 
+def payloadJar = tasks.named('jar').flatMap { it.archiveFile }
+
 tasks.register('patchClient', JavaExec) {
 	group = 'build'
 	description = 'Merges the Sigma payload into the official 26.4.1 client jar and injects the visual entry hooks.'
 	dependsOn 'prepareMinecraft', 'jar', 'patcherClasses'
 	classpath = sourceSets.patcher.runtimeClasspath
 	mainClass = 'com.mentalfrostbyte.tools.Patcher'
+
+	// Without explicit inputs Gradle can leave a stale patched jar when only the
+	// payload classes or resources change.
+	inputs.file(clientJarFile)
+	inputs.file(payloadJar)
+	inputs.files(sourceSets.patcher.runtimeClasspath)
 	outputs.file(finalClientJar)
 
 	doFirst {
 		finalClientJar.get().asFile.parentFile.mkdirs()
 		args '--client', clientJarFile.absolutePath,
-				'--payload', tasks.named('jar').get().archiveFile.get().asFile.absolutePath,
+				'--payload', payloadJar.get().asFile.absolutePath,
 				'--output', finalClientJar.get().asFile.absolutePath
 	}
 }
