@@ -1,9 +1,12 @@
-# Gradle
+﻿# Gradle / build output
 
 .gradle/
 build/
 out/
-classes/
+
+# Downloaded official client metadata and libraries
+
+.direct/
 
 # IDE
 
@@ -18,11 +21,7 @@ bin/
 .project
 *.launch
 
-# Fabric
-
-run/
-
-# Java
+# Java crash/telemetry files
 
 hs_err_*.log
 replay_*.log
