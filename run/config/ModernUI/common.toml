@@ -1,6 +1,0 @@
-# Whether to enable developer mode.
-[developer]
-# Whether to enable developer mode.
-enableDeveloperMode = false
-
-oneTimeEvents = 0

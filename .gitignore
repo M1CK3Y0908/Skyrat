@@ -32,3 +32,6 @@ replay_*.log
 
 .DS_Store
 Thumbs.db
+
+# Local development run directory
+run/
