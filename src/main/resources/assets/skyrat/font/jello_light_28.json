@@ -4,13 +4,7 @@
       "type": "ttf",
       "file": "skyrat:helvetica_neue_light.ttf",
       "size": 28.0,
-      "oversample": 1.0
-    },
-    {
-      "type": "ttf",
-      "file": "skyrat:harmony_sans_sc_regular.ttf",
-      "size": 28.0,
-      "oversample": 1.0
+      "oversample": 2.0
     },
     {
       "type": "reference",

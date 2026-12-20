@@ -44,8 +44,10 @@ SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前�
 - 将 `minecraft:default` 字体替换为当前 Jello 的 Helvetica Neue Light（基础字号 9，匹配原版行高和字号观感）；聊天、F3、HUD、物品名称、菜单、世界内文字等所有使用默认字体的内容都会生效。
 - 汉字使用随包附带的 HarmonyOS Sans SC Regular 回退，其他 Helvetica 未覆盖的字符再回退到原版字形。
 - 字形图集按当前 GUI 缩放烘焙，并把 TrueType 字形步进对齐到整设备像素；避免 Minecraft 使用 NEAREST 采样时因图集缩放或小数步进产生的锯齿、断笔画和粗细不均。
-- Jello 界面字体（ClickGUI、主菜单、设置面板与 KeyStrokes）使用独立的 1:1 像素密度，保留 Sigma 的字号与行高。
+- Jello 界面字体（ClickGUI、主菜单、设置面板与 KeyStrokes）为字形图集启用 **GL_LINEAR 线性过滤**，并以 2 倍过采样烘焙后再线性缩小；这与 Sigma 的 Slick `TrueTypeFont`（Java2D 栅格化 + `GL_LINEAR`，2× DPI 时切换双倍字号字体）以及其 Skija 文本渲染器“高倍烘焙后线性缩小”的思路一致。
 - 更换 GUI 缩放时会自动重新烘焙字体并触发一次资源重载，期间可能出现短暂的加载界面。
+- 全局默认字体保持“原生像素密度烘焙 + NEAREST 采样”，与 Sigma `CustomFont` 的全局字体方案一致；只有 Jello 界面字体图集使用线性采样。
+- Sigma 源码中的 SMAA 抗锯齿只在世界渲染（`mc.world != null`）且未启用光影时生效，标题画面并不使用它；Sigma 主菜单文字看起来更柔和，来自 Slick 字体的 AWT 栅格化和线性采样。
 - 附魔台银河字母等显式使用 `minecraft:alt` 的特殊装饰字体保持原版。
 
 ## 操作
@@ -133,6 +135,6 @@ src/
 
 本项目整体以 **GNU GPL v3** 发布，详见 [LICENSE](LICENSE)。
 
-界面实现、交互参数、模块目录数据、字体与图片素材移植自 [SigmaClient](https://github.com/juzibujiji/SigmaClient)（GPL-3.0）。SigmaClient 的原项目与[上游 SigmaRebase](https://github.com/Sigma-Skidder-Team/SigmaRebase) 的版权归其作者所有。字体渲染的按设备像素密度烘焙、NEAREST 图集和整像素字形步进思路参考了 [ModernUI](https://github.com/BloCamLimb/ModernUI) 与 ModernUI-MC；Helvetica Neue 与 HarmonyOS Sans SC 字体文件来自 SigmaClient 的字体资源，其字体本身的权利归各自权利人所有。
+界面实现、交互参数、模块目录数据、字体与图片素材移植自 [SigmaClient](https://github.com/juzibujiji/SigmaClient)（GPL-3.0）。SigmaClient 的原项目与[上游 SigmaRebase](https://github.com/Sigma-Skidder-Team/SigmaRebase) 的版权归其作者所有。字体渲染的按设备像素密度烘焙、NEAREST 图集和整像素字形步进思路参考了 [ModernUI](https://github.com/BloCamLimb/ModernUI) 与 ModernUI-MC；Jello 字体的 Slick AWT 栅格化、`GL_LINEAR` 线性采样、双倍字号/高倍过采样缩小以及模糊阴影字体的思路来自 SigmaClient 源码。Helvetica Neue 与 HarmonyOS Sans SC 字体文件来自 SigmaClient 的字体资源，其字体本身的权利归各自权利人所有。
 
 按键点击音效当前使用原版 `ui.button.click`，没有引入 Sigma 自定义的 MP3 点击音效。
