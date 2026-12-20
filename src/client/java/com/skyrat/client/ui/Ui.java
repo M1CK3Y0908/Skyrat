@@ -56,6 +56,13 @@ public final class Ui {
 	public static final Identifier SCROLLBAR_TOP = tex("widget/scrollbar_top.png");
 	public static final Identifier SCROLLBAR_BOTTOM = tex("widget/scrollbar_bottom.png");
 	public static final Identifier OPTIONS = tex("widget/options.png");
+	public static final Identifier MUSIC_BG = tex("music/bg.png");
+	public static final Identifier MUSIC_ARTWORK = tex("music/artwork.png");
+	public static final Identifier MUSIC_PLAY = tex("music/play.png");
+	public static final Identifier MUSIC_PAUSE = tex("music/pause.png");
+	public static final Identifier MUSIC_FORWARDS = tex("music/forwards.png");
+	public static final Identifier MUSIC_BACKWARDS = tex("music/backwards.png");
+	public static final Identifier MUSIC_REPEAT = tex("music/repeat.png");
 	public static final Identifier CIRCLE_MASK = tex("widget/circle_mask.png");
 	public static final Identifier ROUNDED_MASK = tex("widget/rounded_mask.png");
 	public static final Identifier SHADOW_CORNER_1 = tex("shadow/corner1.png");

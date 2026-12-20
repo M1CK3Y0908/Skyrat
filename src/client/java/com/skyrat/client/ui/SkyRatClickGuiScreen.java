@@ -51,7 +51,9 @@ public final class SkyRatClickGuiScreen extends Screen {
 	private float dragOffsetY;
 	private final SkyRatIrcPanel ircPanel;
 	private final SkyRatBrainFreezeOverlay brainFreezeOverlay = new SkyRatBrainFreezeOverlay();
+	private final SkyRatMusicPlayer musicPlayer = new SkyRatMusicPlayer();
 	private boolean ircMouseCapture;
+	private boolean musicMouseCapture;
 	private SkyRatConfigScreen configScreen;
 	private SkyRatSettingsOverlay settingsOverlay;
 	private int mouseX;
@@ -266,6 +268,24 @@ public final class SkyRatClickGuiScreen extends Screen {
 			this.drawPanel(graphics, panel, childAlpha);
 			graphics.pose().popMatrix();
 		}
+
+		// MusicPlayer is a child after the category panels and before the two
+		// corner buttons in ClickGuiScreen. It applies the same child centre
+		// scale/offset as the panels.
+		if (this.musicPlayer.isAvailable(width, height)) {
+			float playerCenterX = this.musicPlayer.x() + SkyRatMusicPlayer.WIDTH / 2.0F;
+			float playerCenterY = this.musicPlayer.y() + SkyRatMusicPlayer.HEIGHT / 2.0F;
+			int playerOffsetX = (int) ((playerCenterX - width / 2.0F) * (1.0F - alphaFactor) * 0.5F);
+			int playerOffsetY = (int) ((playerCenterY - height / 2.0F) * (1.0F - alphaFactor) * 0.5F);
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(playerCenterX, playerCenterY);
+			graphics.pose().scale(childScale, childScale);
+			graphics.pose().translate(-playerCenterX, -playerCenterY);
+			graphics.pose().translate(playerOffsetX, playerOffsetY);
+			this.musicPlayer.render(graphics, this.mouseX, this.mouseY, width, height, childAlpha);
+			graphics.pose().popMatrix();
+		}
+
 		this.drawAuxButtons(graphics, width, height, childAlpha);
 		if (this.ircPanel.isVisible()) {
 			this.ircPanel.render(graphics, this.mouseX, this.mouseY, childAlpha);
@@ -469,6 +489,8 @@ public final class SkyRatClickGuiScreen extends Screen {
 		this.mouseY = Math.round(mouseY);
 
 		if (this.settingsOverlay != null) {
+			this.musicPlayer.blurSearch();
+			this.ircPanel.blurInput();
 			this.settingsOverlay.mouseClicked(event);
 			return true;
 		}
@@ -476,6 +498,8 @@ public final class SkyRatClickGuiScreen extends Screen {
 		int designHeight = this.mc.getWindow().getScreenHeight();
 		if (this.configScreen != null) {
 			if (this.configScreen.contains(mouseX, mouseY)) {
+				this.musicPlayer.blurSearch();
+				this.ircPanel.blurInput();
 				this.configScreen.mouseClicked(mouseX, mouseY, event.isRightMouse());
 				return true;
 			}
@@ -483,6 +507,7 @@ public final class SkyRatClickGuiScreen extends Screen {
 		}
 		if (this.ircPanel.isVisible()) {
 			if (this.ircPanel.contains(mouseX, mouseY)) {
+				this.musicPlayer.blurSearch();
 				this.ircMouseCapture = true;
 				this.ircPanel.mouseClicked(mouseX, mouseY, event.isRightMouse(), designWidth, designHeight);
 				return true;
@@ -494,10 +519,12 @@ public final class SkyRatClickGuiScreen extends Screen {
 		}
 		if (event.isLeftMouse()) {
 			if (Ui.inside(mouseX, mouseY, designWidth - 132.0F, designHeight - 55.0F, 55, 41)) {
+				this.musicPlayer.blurSearch();
 				this.ircPanel.show();
 				return true;
 			}
 			if (Ui.inside(mouseX, mouseY, designWidth - 69.0F, designHeight - 55.0F, 55, 41)) {
+				this.musicPlayer.blurSearch();
 				if (this.configScreen == null) {
 					this.configScreen = new SkyRatConfigScreen(designWidth, designHeight);
 				} else {
@@ -509,6 +536,15 @@ public final class SkyRatClickGuiScreen extends Screen {
 				return true;
 			}
 		}
+
+		if (this.musicPlayer.isAvailable(designWidth, designHeight)
+				&& this.musicPlayer.contains(mouseX, mouseY)) {
+			this.ircPanel.blurInput();
+			this.musicMouseCapture = true;
+			this.musicPlayer.mouseClicked(mouseX, mouseY, event.isRightMouse(), designWidth, designHeight);
+			return true;
+		}
+		this.musicPlayer.blurSearch();
 
 		for (int pi = this.panels.size() - 1; pi >= 0; pi--) {
 			CategoryPanel panel = this.panels.get(pi);
@@ -561,6 +597,11 @@ public final class SkyRatClickGuiScreen extends Screen {
 			this.ircPanel.mouseReleased();
 			return true;
 		}
+		if (this.musicMouseCapture) {
+			this.musicMouseCapture = false;
+			this.musicPlayer.mouseReleased();
+			return true;
+		}
 		if (this.settingsOverlay != null) {
 			this.settingsOverlay.mouseReleased();
 			return true;
@@ -575,6 +616,13 @@ public final class SkyRatClickGuiScreen extends Screen {
 			float mouseX = Ui.toDesignX(this.mc, event.x());
 			float mouseY = Ui.toDesignY(this.mc, event.y());
 			this.ircPanel.mouseDragged(mouseX, mouseY,
+					this.mc.getWindow().getScreenWidth(), this.mc.getWindow().getScreenHeight());
+			return true;
+		}
+		if (this.musicMouseCapture) {
+			float mouseX = Ui.toDesignX(this.mc, event.x());
+			float mouseY = Ui.toDesignY(this.mc, event.y());
+			this.musicPlayer.mouseDragged(mouseX, mouseY,
 					this.mc.getWindow().getScreenWidth(), this.mc.getWindow().getScreenHeight());
 			return true;
 		}
@@ -609,6 +657,13 @@ public final class SkyRatClickGuiScreen extends Screen {
 			return true;
 		}
 		if (this.ircPanel.isVisible() && this.ircPanel.contains(mouseX, mouseY)) {
+			return true;
+		}
+		int screenWidth = this.mc.getWindow().getScreenWidth();
+		int screenHeight = this.mc.getWindow().getScreenHeight();
+		if (this.musicPlayer.isAvailable(screenWidth, screenHeight)
+				&& this.musicPlayer.contains(mouseX, mouseY)) {
+			this.musicPlayer.mouseScrolled(mouseX, mouseY, scrollY);
 			return true;
 		}
 		if (!this.interactive()) {
@@ -652,20 +707,26 @@ public final class SkyRatClickGuiScreen extends Screen {
 		boolean configHandled = configEditing && this.configScreen.keyPressed(event);
 		boolean ircFocused = this.ircPanel.isVisible() && this.ircPanel.isInputFocused();
 		boolean ircHandled = !configEditing && this.ircPanel.isVisible() && this.ircPanel.keyPressed(event);
+		int screenWidth = this.mc.getWindow().getScreenWidth();
+		int screenHeight = this.mc.getWindow().getScreenHeight();
+		boolean musicFocused = this.musicPlayer.isAvailable(screenWidth, screenHeight)
+				&& this.musicPlayer.isSearchFocused();
+		boolean musicHandled = !configEditing && !ircFocused && musicFocused
+				&& this.musicPlayer.keyPressed(event);
 		if (escape) {
 			this.toggleScreenAnimation();
 			return true;
 		}
 		if (guiKey) {
-			// A focused TextField (profile rename or IRC message) blocks the
-			// ClickGUI binding in ClickGuiScreen.keyPressed.
-			if (configEditing || ircFocused) {
+			// A focused TextField (profile rename, IRC message or music search)
+			// blocks the ClickGUI binding in ClickGuiScreen.keyPressed.
+			if (configEditing || ircFocused || musicFocused) {
 				return true;
 			}
 			this.toggleScreenAnimation();
 			return true;
 		}
-		if (configHandled || ircHandled) {
+		if (configHandled || ircHandled || musicHandled) {
 			return true;
 		}
 		return super.keyPressed(event);
@@ -681,6 +742,11 @@ public final class SkyRatClickGuiScreen extends Screen {
 			return true;
 		}
 		if (this.ircPanel.isVisible() && this.ircPanel.charTyped(event)) {
+			return true;
+		}
+		int screenWidth = this.mc.getWindow().getScreenWidth();
+		int screenHeight = this.mc.getWindow().getScreenHeight();
+		if (this.musicPlayer.isAvailable(screenWidth, screenHeight) && this.musicPlayer.charTyped(event)) {
 			return true;
 		}
 		return super.charTyped(event);
