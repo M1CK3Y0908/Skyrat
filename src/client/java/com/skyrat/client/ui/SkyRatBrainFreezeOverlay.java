@@ -58,7 +58,7 @@ public final class SkyRatBrainFreezeOverlay {
 				particle.y = 0.0F;
 			}
 			Ui.circle(graphics, particle.initialX * 2.0F, particle.y * 2.0F, particle.size,
-					Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE, alpha * 0.7F));
+					Ui.applyAlpha(Ui.WHITE, alpha * 0.7F));
 		}
 	}
 
@@ -67,57 +67,67 @@ public final class SkyRatBrainFreezeOverlay {
 		private float y;
 		private final float size;
 		private final float movementSpeed;
-		private final float direction;
+		private float direction;
 
 		private Particle(Random random, int width, int height) {
 			this.initialX = random.nextInt(width);
 			this.y = random.nextInt(height);
 			this.size = random.nextInt(2) + 1 + random.nextFloat();
 			this.movementSpeed = random.nextFloat();
-			this.direction = random.nextBoolean() ? -random.nextFloat() / 2.0F : random.nextFloat() / 2.0F;
+			this.direction = random.nextFloat() / 2.0F;
+			if (random.nextBoolean()) {
+				this.direction *= -1.0F;
+			}
 		}
 	}
 
-	/** Approximates Sigma's AnimationManager: a slowly changing horizontal wind. */
+	/**
+	 * AnimationManager's horizontal wind. The interval is 8-10 seconds and the
+	 * current value only moves by 0.02 on accumulated millisecond boundaries
+	 * divisible by ten, matching TimerUtil.getElapsedTime() % 10L.
+	 */
 	private static final class HorizontalDrift {
 		private final Random random;
 		private float currentValue;
 		private float targetValue = -1.0F;
 		private boolean animating;
 		private long nextInterval;
-		private long targetChangedAt;
+		private long currentTime;
+		private long lastUpdate;
 
 		private HorizontalDrift(Random random) {
 			this.random = random;
-			this.currentValue = random.nextFloat();
 			this.nextInterval = 8000L + random.nextInt(2000);
-			this.targetChangedAt = System.currentTimeMillis();
+			this.currentValue = random.nextFloat();
+			this.lastUpdate = System.currentTimeMillis();
 		}
 
 		private void update() {
 			long now = System.currentTimeMillis();
-			if (now - this.targetChangedAt > this.nextInterval) {
+			this.currentTime += now - this.lastUpdate;
+			this.lastUpdate = now;
+			if (this.currentTime > this.nextInterval) {
 				this.nextInterval = 8000L + this.random.nextInt(2000);
+				this.animating = true;
 				this.targetValue = this.random.nextFloat() + 0.75F;
 				if (this.random.nextBoolean()) {
-					this.targetValue = -this.targetValue;
+					this.targetValue *= -1.0F;
 				}
-				this.animating = true;
-				this.targetChangedAt = now;
+				this.currentTime = 0L;
 			}
-			if (!this.animating || this.targetValue == -1.0F) {
+			if (!this.animating || this.targetValue == -1.0F || this.currentTime % 10L != 0L) {
 				return;
 			}
-			if (this.targetValue > this.currentValue) {
-				this.currentValue += 0.02F;
-				if (this.currentValue >= this.targetValue) {
+			if (!(this.targetValue > this.currentValue)) {
+				this.currentValue -= 0.02F;
+				if (this.targetValue > this.currentValue) {
 					this.currentValue = this.targetValue;
 					this.animating = false;
 					this.targetValue = -1.0F;
 				}
 			} else {
-				this.currentValue -= 0.02F;
-				if (this.currentValue <= this.targetValue) {
+				this.currentValue += 0.02F;
+				if (this.targetValue < this.currentValue) {
 					this.currentValue = this.targetValue;
 					this.animating = false;
 					this.targetValue = -1.0F;

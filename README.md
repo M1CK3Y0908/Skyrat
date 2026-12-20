@@ -1,6 +1,6 @@
 # SkyRat
 
-SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前版本移植了 SigmaClient 的 Jello 界面：现代主界面、ClickGUI 以及 KeyStrokes 按键显示，并把游戏默认字体统一为当前 Jello 字体。
+SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前版本移植了 SigmaClient 的 Jello 界面：现代主界面、ClickGUI（含 Jello 音乐播放器、IRC、Profiles 配置弹层和 BrainFreeze 雪粒子）以及 KeyStrokes 按键显示，并把游戏默认字体统一为当前 Jello 字体。
 
 仓库地址：[M1CK3Y0908/Skyrat](https://github.com/M1CK3Y0908/Skyrat)
 
@@ -30,7 +30,12 @@ SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前�
   - 子选项（SubOption）分组
   - 字体设置卡片（界面外观）
 - 点击设置面板外部可关闭设置面板；按 Esc 关闭 ClickGUI。
-- 右下角保留 IRC 与设置按钮（当前为占位提示）。
+- 窗口宽高均大于 800×600 时，右侧显示源码的 800×600 Jello 音乐播放器：
+  - 深色主区、黑色侧栏、`Jello` / `music` 标题、`Open Folder` 文字按钮、Search 页的大搜索框、五个来源标签（Search、Local Music、网易云热歌、网易云新歌、Wuthering Waves）、底部封面、时间、进度条、播放/上一首/下一首、三态重复按钮、音量条和频谱按钮。
+  - 可以拖动播放器、切换来源标签、聚焦搜索框输入、切换重复模式、调整音量和频谱开关；搜索与播放不会触发网络或音频。
+- 右下角 **IRC** 按钮打开源码样式的 520×360 IRC Chat 面板：标题、连接状态、可关闭按钮、可拖动标题栏、本地历史、消息输入框和 Send 按钮。
+- 右下角 **More** 按钮打开源码样式的 Profiles 配置弹层：Add 菜单（Blank / Duplicate）、当前配置标签、配置行、悬停抽屉、内联 Rename / Delete 和创建时的下拉动画。
+- 在 **BrainFreeze** 模块开启时，ClickGUI 在分类面板下方绘制源码样式的白色雪粒子层（GUI 缩放坐标 ×2 的粒子位置和尺寸、8–10 秒随机风向切换）。
 
 ### KeyStrokes
 
@@ -73,11 +78,14 @@ SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前�
 
 本次是 **UI 移植**，没有移植模块的玩法逻辑：
 
-- 只有 **KeyStrokes** 会在游戏内产生实际渲染效果；其余模块的开关和设置只改变界面状态。
+- 只有 **KeyStrokes** 会在游戏内产生实际 HUD 效果；**BrainFreeze** 开启后只会在 ClickGUI 内绘制雪粒子；其余模块的开关和设置只改变界面状态。
 - 模块开关、设置值和颜色/彩虹状态目前只保存在本次运行的内存中，重新启动游戏后会恢复默认值。
 - 没有建模 Sigma 中按模式条件隐藏设置项的逻辑，因此部分设置面板会显示比原版更多的设置。
-- 没有移植 Sigma 的模块快捷键、配置管理/配置切换、JelloPortal（ViaVersion 版本选择）、音乐播放器、IRC 聊天面板、BrainFreeze 粒子、Alt Manager 和 Switch 界面。
-- 主界面的 Alt Manager 与 Switch 按钮、ClickGUI 的 IRC 与设置按钮目前只会显示占位提示。
+- Jello 音乐播放器不接入网易云或 YouTube：来源标签的内容为空，不扫描本地媒体、不显示私藏歌单、不登录网易云，也不进行搜索、封面下载、播放或音频输出。`Open Folder`、搜索框、播放/上一首/下一首、重复模式、音量和频谱按钮只提供源码外观、焦点或界面状态；窗口宽度不大于 800 或高度不大于 600 时播放器按源码逻辑隐藏。
+- IRC 面板只提供本地界面，不建立连接。发送消息时沿用源码断线分支：在面板历史与本地聊天栏输出 `[IRC] Not connected to server`。
+- Profiles 配置弹层只管理内存中的配置名称列表（Blank、Duplicate、Rename、Delete、选择与关闭）；不读写磁盘，不保存或切换模块/设置状态。
+- 没有移植 Sigma 的模块快捷键、配置持久化/模块快照切换、JelloPortal（ViaVersion 版本选择）、Alt Manager 和 Switch 界面。
+- 主界面的 Alt Manager 与 Switch 按钮目前只显示占位提示。
 - Multiplayer 按钮打开原版多人游戏列表（不是 JelloPortal），Realms 按钮打开原版 Realms 界面。
 - 字体设置卡片目前没有实现从自定义字体文件夹导入和切换字体，只保留界面外观；全局字体固定为 Helvetica Neue Light + HarmonyOS Sans SC 回退。
 - 字体渲染默认由内置的 ModernUI Lumen 接管；如果 ModernUI 因某种原因不可用，才退回本模组自带的 AWT 实现（Helvetica 使用 AWT 抗锯齿、2 倍超采样、线性过滤和软阴影）。
@@ -128,7 +136,7 @@ src/
 │        ├─ minecraft/font/default.json   # 全局默认字体覆盖
 │        └─ skyrat/
 │           ├─ font/                      # Helvetica Neue + HarmonyOS Sans SC
-│           ├─ textures/ui/               # 主界面、阴影和滚动条素材
+│           ├─ textures/ui/               # 主界面、阴影、滚动条和音乐播放器素材
 │           └─ ui/                        # 模块目录与 Changelog
 └─ client/
    ├─ java/com/skyrat/client/
