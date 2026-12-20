@@ -50,6 +50,7 @@ public final class SkyRatClickGuiScreen extends Screen {
 	private float dragOffsetX;
 	private float dragOffsetY;
 	private final SkyRatIrcPanel ircPanel;
+	private final SkyRatBrainFreezeOverlay brainFreezeOverlay = new SkyRatBrainFreezeOverlay();
 	private boolean ircMouseCapture;
 	private SkyRatConfigScreen configScreen;
 	private SkyRatSettingsOverlay settingsOverlay;
@@ -240,6 +241,11 @@ public final class SkyRatClickGuiScreen extends Screen {
 					Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE,
 							0.5F * Math.max(0.0F, Math.min(1.0F, alphaFactor))),
 					UiFont.H.LEFT, UiFont.V.TOP, false);
+		}
+
+		SkyRatModule brainFreeze = ModuleCatalog.get().moduleByName("BrainFreeze");
+		if (brainFreeze != null && brainFreeze.isEnabled()) {
+			this.brainFreezeOverlay.render(graphics, childAlpha);
 		}
 
 		float childScale = 1.5F - alphaFactor * 0.5F;
