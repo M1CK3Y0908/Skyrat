@@ -51,6 +51,25 @@ public final class SigmaHooks {
 		}
 	}
 
+	/**
+	 * Called before every ARETURN of the vanilla {@code Minecraft.createTitle()}.
+	 * The patched client's title was "Minecraft* 26.4.1"; the SkyRat-branded
+	 * title drops the modified-client marker and keeps the version and any
+	 * singleplayer/multiplayer suffix assembled by the vanilla method.
+	 */
+	public static String rewriteWindowTitle(String title) {
+		if (title == null) {
+			return null;
+		}
+		if (title.startsWith("Minecraft*")) {
+			return "SkyRat" + title.substring("Minecraft*".length());
+		}
+		if (title.startsWith("Minecraft")) {
+			return "SkyRat" + title.substring("Minecraft".length());
+		}
+		return title;
+	}
+
 	public static void onClientTick(Minecraft minecraft) {
 		if (!tickSeen) {
 			tickSeen = true;

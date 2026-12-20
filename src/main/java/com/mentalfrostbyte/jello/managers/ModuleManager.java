@@ -7,6 +7,7 @@ import com.mentalfrostbyte.jello.module.impl.gui.jello.BrainFreeze;
 import com.mentalfrostbyte.jello.module.impl.gui.jello.Compass;
 import com.mentalfrostbyte.jello.module.impl.gui.jello.Coords;
 import com.mentalfrostbyte.jello.module.impl.gui.jello.KeyStrokes;
+import com.mentalfrostbyte.jello.module.impl.gui.jello.Watermark;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -31,6 +32,7 @@ public class ModuleManager {
         this.register(new BrainFreeze());
         this.register(new Compass());
         this.register(new Coords());
+        this.register(new Watermark());
 
         // Preserve the old manager's alphabetical module order; it determines
         // both ClickGui row order and category-panel order.
@@ -62,13 +64,14 @@ public class ModuleManager {
 
     private void enableDefaults() {
         // All retained visual modules are enabled in the visual-only default
-        // profile: key display, active-mod list, BrainFreeze snow, compass and
-        // coordinates.
+        // profile: key display, active-mod list, BrainFreeze snow, compass,
+        // coordinates and the SkyRat watermark.
         this.getModuleByClass(KeyStrokes.class).setEnabled(true);
         this.getModuleByClass(ActiveMods.class).setEnabled(true);
         this.getModuleByClass(BrainFreeze.class).setEnabled(true);
         this.getModuleByClass(Compass.class).setEnabled(true);
         this.getModuleByClass(Coords.class).setEnabled(true);
+        this.getModuleByClass(Watermark.class).setEnabled(true);
     }
 
     public Map<Class<? extends Module>, Module> getModuleMap() {

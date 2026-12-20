@@ -29,7 +29,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * Merges the Sigma payload (classes and assets) into the official 26.4.1
- * client jar and injects four small entry hooks into vanilla classes.
+ * client jar and injects small entry hooks into vanilla classes.
  *
  * <p>The vanilla client jar and its libraries are not part of this repository.
  * This tool is run by the Gradle patchClient task after prepareMinecraft has
@@ -68,6 +68,8 @@ public final class Patcher {
 				"net/minecraft/client/gui/screens/TitleScreen", "init", "()V", "markTitleScreen", "()V", false);
 		byte[] patchedMinecraft = patchStart(targetClasses.get(MINECRAFT),
 				"net/minecraft/client/Minecraft", "tick", "()V", "onClientTick", "(Lnet/minecraft/client/Minecraft;)V", true);
+		patchedMinecraft = patchStringReturns(patchedMinecraft, "net/minecraft/client/Minecraft",
+				"createTitle", "()Ljava/lang/String;", "rewriteWindowTitle");
 		byte[] patchedHud = patchBeforeReturns(targetClasses.get(HUD),
 				"net/minecraft/client/gui/Hud", "extractRenderState", "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
 				"renderHud", "(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", 1);
@@ -99,8 +101,8 @@ public final class Patcher {
 
 		System.out.println("Patched " + outputJar);
 		System.out.println("  merged " + payload.size() + " Sigma payload entries");
-		System.out.println("  hooks: TitleScreen.init, Minecraft.tick, Hud.extractRenderState, "
-				+ "LoadingOverlay.registerTextures/extractRenderState");
+		System.out.println("  hooks: TitleScreen.init, Minecraft.tick, Minecraft.createTitle, "
+				+ "Hud.extractRenderState, LoadingOverlay.registerTextures/extractRenderState");
 	}
 
 	private static Map<String, byte[]> readPayload(Path payloadJar) throws IOException {
@@ -177,6 +179,36 @@ public final class Patcher {
 		injection.add(new VarInsnNode(Opcodes.ALOAD, argumentIndex));
 		injection.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, hookName, hookDescriptor, false));
 		method.instructions.insert(injection);
+		return writeClassNode(classNode);
+	}
+
+	/**
+	 * Inserts a static {@code (String)->String} transform before every ARETURN of
+	 * a String-returning method. The returned value on the operand stack is
+	 * consumed and replaced by the hook result.
+	 */
+	private static byte[] patchStringReturns(byte[] original, String className, String methodName,
+			String methodDescriptor, String hookName) throws IOException {
+		ClassNode classNode = readClassNode(original, className);
+		MethodNode method = findMethod(classNode, methodName, methodDescriptor);
+		if (method == null) {
+			throw new IOException(className + "." + methodName + methodDescriptor + " was not found");
+		}
+		List<AbstractInsnNode> returns = new ArrayList<>();
+		for (AbstractInsnNode instruction : method.instructions.toArray()) {
+			if (instruction.getOpcode() == Opcodes.ARETURN) {
+				returns.add(instruction);
+			}
+		}
+		if (returns.isEmpty()) {
+			throw new IOException(className + "." + methodName + methodDescriptor + " has no ARETURN");
+		}
+		for (AbstractInsnNode instruction : returns) {
+			InsnList injection = new InsnList();
+			injection.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, hookName,
+					"(Ljava/lang/String;)Ljava/lang/String;", false));
+			method.instructions.insertBefore(instruction, injection);
+		}
 		return writeClassNode(classNode);
 	}
 
