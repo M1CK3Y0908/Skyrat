@@ -10,7 +10,7 @@ import com.mentalfrostbyte.jello.util.client.render.ResourceRegistry;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil2;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
 import com.mentalfrostbyte.jello.util.client.render.FontSizeAdjust;
-import org.lwjgl.opengl.GL11;
+import com.mentalfrostbyte.jello.migration.SigmaGl;
 
 import java.util.List;
 
@@ -96,9 +96,9 @@ public class Sub extends Element {
          20.0F,
          partialTicks * 0.2F
       );
-      GL11.glPushMatrix();
+      SigmaGl.glPushMatrix();
       super.draw(partialTicks);
-      GL11.glPopMatrix();
+      SigmaGl.glPopMatrix();
    }
 
    public List<String> method13636() {

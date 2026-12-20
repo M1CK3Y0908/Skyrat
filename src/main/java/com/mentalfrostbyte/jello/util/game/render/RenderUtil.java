@@ -219,6 +219,68 @@ public final class RenderUtil {
 		SigmaUi.ellipse(graphics, x, y, hRadius, vRadius, color);
 	}
 
+	/**
+	 * Legacy four-corner colour quad. 26.4 only exposes two-colour gradients, so
+	 * the bilinear fill is emitted as one-pixel-wide vertical gradient columns.
+	 */
+	public static void drawQuad(int x1, int y1, int x2, int y2, int topLeft, int topRight, int bottomRight,
+			int bottomLeft) {
+		GuiGraphicsExtractor graphics = graphics();
+		if (graphics == null) {
+			return;
+		}
+		int left = Math.min(x1, x2);
+		int right = Math.max(x1, x2);
+		int top = Math.min(y1, y2);
+		int bottom = Math.max(y1, y2);
+		if (right <= left || bottom <= top) {
+			return;
+		}
+		if (x1 > x2) {
+			int swap = topLeft;
+			topLeft = topRight;
+			topRight = swap;
+			swap = bottomLeft;
+			bottomLeft = bottomRight;
+			bottomRight = swap;
+		}
+		if (y1 > y2) {
+			int swap = topLeft;
+			topLeft = bottomLeft;
+			bottomLeft = swap;
+			swap = topRight;
+			topRight = bottomRight;
+			bottomRight = swap;
+		}
+		int width = right - left;
+		for (int i = 0; i < width; i++) {
+			float t = (i + 0.5F) / (float) width;
+			int topColor = lerpColor(topLeft, topRight, t);
+			int bottomColor = lerpColor(bottomLeft, bottomRight, t);
+			graphics.fillGradient(left + i, top, left + i + 1, bottom, topColor, bottomColor);
+		}
+	}
+
+	private static int lerpColor(int from, int to, float t) {
+		int a = (int) (((from >>> 24) & 0xFF) + (((to >>> 24) & 0xFF) - ((from >>> 24) & 0xFF)) * t + 0.5F);
+		int r = (int) (((from >>> 16) & 0xFF) + (((to >>> 16) & 0xFF) - ((from >>> 16) & 0xFF)) * t + 0.5F);
+		int g = (int) (((from >>> 8) & 0xFF) + (((to >>> 8) & 0xFF) - ((from >>> 8) & 0xFF)) * t + 0.5F);
+		int b = (int) (((from) & 0xFF) + (((to) & 0xFF) - ((from) & 0xFF)) * t + 0.5F);
+		return (a << 24) | (r << 16) | (g << 8) | b;
+	}
+
+	/** Legacy one-pixel outline helper. */
+	public static void method11428(float x1, float y1, float x2, float y2, int color) {
+		method11429(x1, y1, x2, y2, 1, color);
+	}
+
+	public static void method11429(float x1, float y1, float x2, float y2, int thickness, int color) {
+		drawRoundedRect(x1, y2 - thickness, x2 - thickness, y2, color);
+		drawRoundedRect(x1, y1, x2 - thickness, y1 + thickness, color);
+		drawRoundedRect(x1, y1 + thickness, x1 + thickness, y2 - thickness, color);
+		drawRoundedRect(x2 - thickness, y1, x2, y2, color);
+	}
+
 	// ---------------------------------------------------------------------
 	// Scissoring
 	// ---------------------------------------------------------------------

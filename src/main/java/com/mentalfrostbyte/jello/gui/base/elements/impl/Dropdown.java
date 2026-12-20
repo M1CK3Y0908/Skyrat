@@ -13,7 +13,7 @@ import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil2;
 import com.mentalfrostbyte.jello.util.system.math.MathHelper;
 import com.mentalfrostbyte.jello.util.system.math.smoothing.QuadraticEasing;
-import org.lwjgl.opengl.GL11;
+import com.mentalfrostbyte.jello.migration.SigmaGl;
 
 import java.util.HashMap;
 import java.util.List;
@@ -210,12 +210,12 @@ public class Dropdown extends Element {
             );
         }
 
-        GL11.glPushMatrix();
+        SigmaGl.glPushMatrix();
         if (this.animation.calcPercent() > 0.0F) {
             super.draw(partialTicks);
         }
 
-        GL11.glPopMatrix();
+        SigmaGl.glPopMatrix();
         if (var8) {
             RenderUtil.restoreScissor();
         }
@@ -223,9 +223,9 @@ public class Dropdown extends Element {
         int var9 = this.getWidthA() - (int) ((float) this.getHeightA() / 2.0F + 0.5F);
         int var10 = (int) ((float) this.getHeightA() / 2.0F + 0.5F) + 1;
         int var7 = (int) ((float) this.getHeightA() / 6.0F + 0.5F);
-        GL11.glTranslatef((float) (this.getXA() + var9), (float) (this.getYA() + var10), 0.0F);
-        GL11.glRotatef(90.0F * this.animation.calcPercent(), 0.0F, 0.0F, 1.0F);
-        GL11.glTranslatef((float) (-this.getXA() - var9), (float) (-this.getYA() - var10), 0.0F);
+        SigmaGl.glTranslatef((float) (this.getXA() + var9), (float) (this.getYA() + var10), 0.0F);
+        SigmaGl.glRotatef(90.0F * this.animation.calcPercent(), 0.0F, 0.0F, 1.0F);
+        SigmaGl.glTranslatef((float) (-this.getXA() - var9), (float) (-this.getYA() - var10), 0.0F);
         RenderUtil.drawString(
                 this.font,
                 (float) (this.getXA() + var9 - 6),

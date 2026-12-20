@@ -5,7 +5,6 @@ import com.mentalfrostbyte.jello.gui.combined.CustomGuiScreen;
 import com.mentalfrostbyte.jello.gui.base.elements.Element;
 import com.mentalfrostbyte.jello.gui.impl.jello.ingame.clickgui.panels.SettingPanel;
 import com.mentalfrostbyte.jello.module.Module;
-import com.mentalfrostbyte.jello.module.data.ModuleWithModuleSettings;
 import com.mentalfrostbyte.jello.module.settings.Setting;
 import com.mentalfrostbyte.jello.util.client.render.theme.ClientColors;
 import com.mentalfrostbyte.jello.util.client.render.ResourceRegistry;
@@ -127,13 +126,6 @@ public class SettingGroup extends Element {
       StringBuilder signature = new StringBuilder();
       for (Setting setting : this.module.getSettingMap().values()) {
          signature.append(setting.isHidden() ? '1' : '0');
-      }
-      if (this.module instanceof ModuleWithModuleSettings moduleWithSettings) {
-         for (Module subModule : moduleWithSettings.moduleArray) {
-            for (Setting setting : subModule.getSettingMap().values()) {
-               signature.append(setting.isHidden() ? '1' : '0');
-            }
-         }
       }
       return signature.toString();
    }

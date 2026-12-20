@@ -2,9 +2,11 @@ package com.mentalfrostbyte.jello.managers;
 
 import com.mentalfrostbyte.jello.module.Module;
 import com.mentalfrostbyte.jello.module.data.ModuleCategory;
+import com.mentalfrostbyte.jello.module.impl.gui.jello.ActiveMods;
 import com.mentalfrostbyte.jello.module.impl.gui.jello.KeyStrokes;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,21 +20,46 @@ import java.util.Map;
 public class ModuleManager {
     private final Map<Class<? extends Module>, Module> moduleMap = new LinkedHashMap<>();
     private final List<Module> modules = new ArrayList<>();
+    private boolean initialized;
 
     public ModuleManager() {
         this.register(new KeyStrokes());
+        this.register(new ActiveMods());
+
+        // Preserve the old manager's alphabetical module order; it determines
+        // both ClickGui row order and category-panel order.
+        this.modules.sort(Comparator.comparing(Module::getFormattedName));
+        for (Module module : this.modules) {
+            this.moduleMap.put(module.getClass(), module);
+        }
         this.enableDefaults();
+    }
+
+    /**
+     * Runs module initialization once the Client singleton is fully constructed.
+     * The old manager initialized modules after registration; doing that inside
+     * Client's field initializer would expose a null Client to module code.
+     */
+    public void initializeModules() {
+        if (this.initialized) {
+            return;
+        }
+        this.initialized = true;
+        for (Module module : this.modules) {
+            module.initialize();
+        }
     }
 
     private void register(Module module) {
         this.modules.add(module);
-        this.moduleMap.put(module.getClass(), module);
     }
 
     private void enableDefaults() {
-        // The HUD key display is part of the requested visual client and is
-        // enabled on startup, mirroring the old Jello default configuration.
+        // The HUD key display and active-mod list are part of the requested
+        // visual client and are enabled on startup, mirroring the old Jello
+        // default configuration.
         this.getModuleByClass(KeyStrokes.class).setEnabled(true);
+        this.getModuleByClass(ActiveMods.class).setEnabled(true);
     }
 
     public Map<Class<? extends Module>, Module> getModuleMap() {
@@ -65,5 +92,6 @@ public class ModuleManager {
         }
         this.modules.clear();
         this.moduleMap.clear();
+        this.initialized = false;
     }
 }

@@ -10,9 +10,11 @@ client. The final step of this work is to replace `main` with the migrated Sigma
 
 ![Singleplayer hover state in the migrated Sigma main menu](docs/main-menu-hover.png)
 
-![Retained Jello ClickGui over a 26.4.1 world](docs/clickgui.png)
+![Retained Jello ClickGui over a blurred 26.4.1 world](docs/clickgui.png)
 
-![Migrated KeyStrokes HUD in a 26.4.1 world](docs/keystrokes-hud.png)
+![Right-click settings panel for the migrated ActiveMods module](docs/clickgui-settings.png)
+
+![Migrated KeyStrokes and ActiveMods HUD in a 26.4.1 world](docs/keystrokes-hud.png)
 
 ## Current status
 
@@ -41,24 +43,29 @@ re-creation:
 ### Visual module core, KeyStrokes and ClickGui
 
 - The old module base, settings classes, event bus and module categories were migrated to a
-  visual-only `ModuleManager`. No combat, movement, world, player, item or exploit modules exist in
-  the migrated client.
-- `KeyStrokes` is migrated from the old Jello module and enabled on startup. The old 1.16.4
-  keybind/event-bus hooks were adapted to 26.4 `KeyMapping` state polling while keeping the original
-  Six-key WASD + mouse layout, animation code and rendering. It renders through the injected
-  `Hud.extractRenderState` hook and was verified in a local 1.16.4-shaped world on 26.4.1 (see image
-  above). F1 HUD hiding and the F3 debug overlay suppress it.
-- The retained Jello `ClickGuiScreen` is hosted by `SigmaClickGuiHostScreen` and currently renders the
-  `Gui` panel with the `KeyStrokes` module row using the original `PanelGroup`, `ModListView`,
-  `ScrollableContentPanel` and `VerticalScrollBar` classes. The panel fade animation, module row
-  toggle colours, close animation and restoration of the previous screen were exercised locally.
+  visual-only `ModuleManager`. Only retained visual modules exist: currently `ActiveMods` and
+  `KeyStrokes`. No combat, movement, world, player, item or exploit modules are registered.
+- `ActiveMods` (the Jello array-list HUD) and `KeyStrokes` are migrated from the old Jello modules and
+  enabled on startup. Old 1.16.4 keybinding/event-bus hooks were adapted to 26.4 `KeyMapping` state
+  polling while keeping the original layouts, animations and rendering. Both render through the
+  injected `Hud.extractRenderState` hook and were verified in a local world on 26.4.1. F1 HUD hiding
+  and the F3 debug overlay suppress them.
+- The retained Jello `ClickGuiScreen` is hosted by `SigmaClickGuiHostScreen` and renders the `Gui`
+  panel with the original `PanelGroup`, `ModListView`, `ScrollableContentPanel`, `VerticalScrollBar`,
+  `SettingGroup` and `SettingPanel` classes. The world behind it is blurred through 26.4's GUI
+  stratum blur, matching the old backdrop.
+- Module rows can be toggled; right-clicking a row opens the retained settings panel. `ActiveMods`
+  exposes its `Size` (mode dropdown) and `Animations` (checkbox) settings, both rendered by the
+  migrated `Dropdown`/`Checkbox`/`Slider`/`ColorPicker` widget set. The settings panel opening and the
+  `Animations` checkbox interaction were exercised locally.
 - As in the old client, Right Shift is bound to the ClickGui while no screen is open, and Esc or Right
   Shift closes it. The old SDL/GLFW input assumptions were replaced with 26.4 SDL scancodes
   (`InputConstants.KEY_RSHIFT` / `KEY_ESCAPE`).
-- Still to come for the ClickGui: the right-click `SettingGroup`/`SettingPanel` widgets and the
-  remaining visual HUD modules that populate more category panels. Non-visual ClickGui sections from
-  the old screen (music player, IRC, profiles/config persistence, Audio/YouTube managers,
-  notifications, BrainFreeze, Alt Manager) are intentionally not being ported.
+- The settings panel currently supports the visual setting types Boolean, Number, Mode, Colour and
+  SubOption. Input/Textbox/SpeedRamp/FontSwitch are intentionally omitted with their non-visual or
+  deprecated widgets. Non-visual ClickGui sections from the old screen (music player, IRC,
+  profiles/config persistence, Audio/YouTube managers, notifications, BrainFreeze, Alt Manager) are
+  intentionally not being ported.
 
 ### Rendering and font migration layer
 
@@ -73,8 +80,8 @@ re-creation:
   retained root GUIs and forward mouse, scroll, keyboard and character input to them.
 
 The rest of the old visual source remains imported under `legacy/visual-src` in its original package
-layout and is not compiled until each screen/widget is ported. This includes the settings widgets,
-Changelog, the remaining visual HUD modules and other retained visual screens.
+layout and is not compiled until each screen/widget is ported. This includes the settings search/text
+widgets, Changelog, the remaining visual HUD modules and other retained visual screens.
 
 ### Direct-client build
 
@@ -96,18 +103,19 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-25.0.3'
 The patched client is written to `build/libs/Sigma-26.4.1-client.jar`.
 
 Migration-only diagnostics behind JVM switches (`sigma.migration.screenshot`, `.debug`,
-`.loadWorld`, `.clickgui`, `.autoClose`, `.pointer` and `.autoClick`) are present while screens are
-being verified and will be removed before the final client overwrite.
+`.loadWorld`, `.clickgui`, `.clickguiRightClick`, `.clickguiSettingClick`, `.autoClose`, `.pointer`
+and `.autoClick`) are present while screens are being verified and will be removed before the final
+client overwrite.
 
 ## Next phase
 
 Port the remaining legacy visual source from `legacy/visual-src` into `src/main/java`:
 
-1. Restore the ClickGui right-click settings UI (`SettingGroup`/`SettingPanel` and only the widget set
-   used by the visual settings types) and port additional visual HUD modules into the visual-only
-   module registry, so the ClickGui gains its category panels and settings.
+1. Add the remaining visual HUD modules (for example Coords/Compass and a visual-only InfoHUD) so the
+   ClickGui gains its category panels and settings coverage grows.
 2. Finish the main menu (Changelog and the remaining visual-only destinations).
-3. Add the retained visual HUD elements and finish KeyStrokes configuration through the settings UI.
+3. Port the remaining retained visual screens/overlays that do not depend on gameplay, network,
+   audio, disk persistence or chat sending.
 4. Remove all gameplay, network, audio, disk, chat and other non-visual behavior, then remove the
    migration diagnostics.
 5. Run the full local verification and replace `main` with this migration.

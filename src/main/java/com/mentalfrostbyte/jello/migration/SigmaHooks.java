@@ -50,7 +50,7 @@ public final class SigmaHooks {
 			LOGGER.info("[Sigma] 26.4 direct client hooks active");
 		}
 		// Bring up the visual-only module registry once the game is ticking.
-		Client.getInstance();
+		Client.getInstance().moduleManager.initializeModules();
 		if (titleScreenPending) {
 			Screen screen = minecraft.gui.screen();
 			if (screen instanceof TitleScreen) {

@@ -7,7 +7,7 @@ import com.mentalfrostbyte.jello.util.client.render.Resources;
 import com.mentalfrostbyte.jello.util.client.render.theme.ClientColors;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil2;
-import org.lwjgl.opengl.GL11;
+import com.mentalfrostbyte.jello.migration.SigmaGl;
 
 public class Checkbox extends Element {
     public boolean field21369;
@@ -77,10 +77,10 @@ public class Checkbox extends Element {
                 10.0F,
                 RenderUtil2.applyAlpha(RenderUtil2.shiftTowardsOther(-14047489, ClientColors.DEEP_TEAL.getColor(), !this.method13212() ? 1.0F : 0.9F), var5)
         );
-        GL11.glPushMatrix();
-        GL11.glTranslatef((float) (this.getXA() + this.getWidthA() / 2), (float) (this.getYA() + this.getHeightA() / 2), 0.0F);
-        GL11.glScalef(1.5F - 0.5F * var5, 1.5F - 0.5F * var5, 0.0F);
-        GL11.glTranslatef((float) (-this.getXA() - this.getWidthA() / 2), (float) (-this.getYA() - this.getHeightA() / 2), 0.0F);
+        SigmaGl.glPushMatrix();
+        SigmaGl.glTranslatef((float) (this.getXA() + this.getWidthA() / 2), (float) (this.getYA() + this.getHeightA() / 2), 0.0F);
+        SigmaGl.glScalef(1.5F - 0.5F * var5, 1.5F - 0.5F * var5, 0.0F);
+        SigmaGl.glTranslatef((float) (-this.getXA() - this.getWidthA() / 2), (float) (-this.getYA() - this.getHeightA() / 2), 0.0F);
         RenderUtil.drawImage(
                 (float) this.xA,
                 (float) this.yA,
@@ -89,7 +89,7 @@ public class Checkbox extends Element {
                 Resources.checkPNG,
                 RenderUtil2.applyAlpha(ClientColors.LIGHT_GREYISH_BLUE.getColor(), var5)
         );
-        GL11.glPopMatrix();
+        SigmaGl.glPopMatrix();
         var5 *= var5;
         super.draw(partialTicks);
     }
