@@ -10,6 +10,11 @@
 	"license": "GPL-3.0-only",
 	"icon": "assets/skyrat/textures/ui/mainmenu/logo.png",
 	"environment": "*",
+	"jars": [
+		{
+			"file": "META-INF/jars/ModernUI-Lumen-Fabric-26.4-3.13.0.14-universal.jar"
+		}
+	],
 	"mixins": [
 		"skyrat.mixins.json"
 	],
@@ -25,9 +30,7 @@
 		"fabricloader": ">=0.20.1",
 		"minecraft": "26.4",
 		"java": ">=25",
-		"fabric-api": "0.169.4+26.4"
-	},
-	"suggests": {
-		"modernui": "*"
+		"fabric-api": "0.169.4+26.4",
+		"modernui": "3.13.0.14"
 	}
 }

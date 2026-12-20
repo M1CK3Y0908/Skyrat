@@ -26,6 +26,12 @@ dependencies {
 	// Fabric API supplies screen events, key mapping contexts and HUD registration
 	// used by the ported Jello UI.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// ModernUI is packaged into the release jar as a Jar-in-Jar (see fabric.mod.json
+	// and src/main/resources/META-INF/jars). This classpath entry makes the same jar
+	// load as a mod during runClient, where nested jars in a directory mod are not
+	// discovered by Fabric Loader.
+	implementation files("src/main/resources/META-INF/jars/ModernUI-Lumen-Fabric-26.4-3.13.0.14-universal.jar")
 }
 
 processResources {
@@ -56,6 +62,9 @@ tasks.named('jar') {
 	}
 	from('NOTICE') {
 		into('')
+	}
+	from('LICENSES') {
+		into('LICENSES')
 	}
 }
 

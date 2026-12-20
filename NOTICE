@@ -24,10 +24,25 @@ SigmaClient font resources. Helvetica Neue is a trademark of Monotype Imaging
 Inc. and/or its licensors; HarmonyOS Sans SC is a Huawei font. They remain
 subject to their own font licenses and are not relicensed by this project.
 
-The ModernUI-style text path (Java2D/AWT glyph rasterization, oversampling,
-linear font-atlas filtering, GUI-scale re-baking and soft shadows) is informed
-by the text systems of ModernUI and ModernUI-MC by BloCamLimb and contributors
+The AWT fallback text path (Java2D glyph rasterization, oversampling, linear
+font-atlas filtering, GUI-scale re-baking and soft shadows) is informed by the
+text systems of ModernUI and ModernUI-MC by BloCamLimb and contributors
 (LGPL-3.0-or-later, https://github.com/BloCamLimb/ModernUI).
+
+This distribution bundles the following third-party mod, unmodified, as a
+Jar-in-Jar at META-INF/jars:
+
+  ModernUI Lumen 3.13.0.14 (a fork of Modern UI for Minecraft)
+  https://github.com/MOPELotus/ModernUI-MC-Lumen
+  Authors: BloCamLimb, MOPELotus and contributors
+  License: GNU Lesser General Public License v3.0 or later
+  License text: LICENSES/ModernUI-Lumen-LGPL-3.0-or-later.txt
+
+ModernUI Lumen remains under its own license and is not relicensed by this
+project. The bundled jar includes additional third-party libraries, fonts and
+notices under their respective licenses. Do not install the standalone
+ModernUI mod alongside this SkyRat build; Fabric Loader would see two mods with
+the same ID.
 
 Some gameplay, auxiliary UI, network, music, IRC and configuration features of
 SigmaClient are not included in this repository. Their original attribution

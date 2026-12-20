@@ -43,18 +43,18 @@ SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前�
 
 - 将 `minecraft:default` 字体替换为当前 Jello 的 Helvetica Neue Light（基础字号 9，匹配原版行高和字号观感）；聊天、F3、HUD、物品名称、菜单、世界内文字等所有使用默认字体的内容都会生效。
 - 汉字使用随包附带的 HarmonyOS Sans SC Regular 回退，其他 Helvetica 未覆盖的字符再回退到原版字形。
-- 未安装 ModernUI 时，Helvetica 字形由 Java2D/AWT 提供器栅格化（灰度抗锯齿、分数步进），按 2 倍过采样烘焙，再由图集 `GL_LINEAR` 线性缩小；全局默认字体与 Jello 界面复用同一条渲染路径。
-- 中文回退仍使用 Minecraft 自带的 HarmonyOS TrueType 管线和线性过滤。
-- 全局默认字体的 GUI 缩放重烘焙逻辑保留；更换 GUI 缩放时可能短暂显示加载界面。
+- 本模组默认随包内置 ModernUI Lumen 3.13.0.14 文本引擎（见下节）；只有在 ModernUI 不可用时才退回以下 AWT 后备路径：Helvetica 字形由 Java2D/AWT 提供器栅格化（灰度抗锯齿、分数步进），按 2 倍过采样烘焙，再由图集 `GL_LINEAR` 线性缩小。
+- AWT 后备路径下，中文回退仍使用 Minecraft 自带的 HarmonyOS TrueType 管线和线性过滤。
+- AWT 后备路径保留全局默认字体的 GUI 缩放重烘焙逻辑；更换 GUI 缩放时可能短暂显示加载界面。
 - 主界面版权/版本文字采用多层低透明度累积形成的软阴影，不再使用单个硬偏移阴影。
-- 本模组不自行引入完整的 ModernUI 引擎（HarfBuzz 排版、SDF/GPU shader、彩色 emoji 等）；安装 ModernUI 后这些由 ModernUI 提供。
 - 附魔台银河字母等显式使用 `minecraft:alt` 的特殊装饰字体保持原版。
 
-### ModernUI 兼容
+### ModernUI 文本引擎（内置）
 
-- 已适配 ModernUI Lumen 3.13.0.14。ModernUI 接管字体引擎后会忽略资源包 TTF 的 `size` 与 `oversample`，默认按其 `baseFontSize`（8 GUI 像素）渲染，导致依赖多字号字体定义的 Jello 界面全部按 8 px 显示。
-- `UiFont` 检测到 `modernui` 模组后会读取 `TextLayoutProcessor.sBaseFontSize`，按每个 SkyRat 字体的原始字号做姿态缩放与宽度补偿，因此主界面、ClickGUI、设置面板与 KeyStrokes 的字号层级保持不变；未安装 ModernUI 时该补偿不启用，继续使用本模组的 AWT 字形路径。
-- ModernUI 的内部默认/回退字体由 `config/ModernUI/client-standard.toml` 中的 `[font] firstFontFamily` 和 `fallbackFontFamilyList` 决定。若 `firstFontFamily` 指向不存在的文件（例如被清理的 `build` 目录），ModernUI 会在日志中报 `failed to load or invalid`；该字段应指向可用的 `helvetica_neue_light.ttf`。
+- SkyRat 已在 `META-INF/jars/` 内置 ModernUI Lumen 3.13.0.14（Fabric 26.4 版本），安装 SkyRat 即可获得与之前一致的 ModernUI 抗锯齿文本渲染，无需再单独安装 ModernUI。不要同时启用单独的 ModernUI jar，否则 Fabric Loader 会因重复 mod ID 报错。
+- ModernUI 接管字体引擎后会忽略资源包 TTF 的 `size` 与 `oversample`，默认按其 `baseFontSize`（8 GUI 像素）渲染。`UiFont` 检测到内置的 `modernui` 后读取 `TextLayoutProcessor.sBaseFontSize`，按每个 SkyRat 字体的原始字号做姿态缩放与宽度补偿，因此主界面、ClickGUI、设置面板与 KeyStrokes 的字号层级保持不变。
+- 文本选项仍由 `config/ModernUI/` 下的 `text.toml`、`client-standard.toml` 控制。内部默认/回退字体由 `[font] firstFontFamily` 和 `fallbackFontFamilyList` 决定；若 `firstFontFamily` 指向不存在的文件，ModernUI 会在日志中报 `failed to load or invalid`。
+- 内置的 ModernUI Lumen jar 未做修改，按 LGPL-3.0-or-later 分发。许可文本位于 `LICENSES/ModernUI-Lumen-LGPL-3.0-or-later.txt`，源码见 [ModernUI-MC-Lumen](https://github.com/MOPELotus/ModernUI-MC-Lumen)。
 
 ## 操作
 
@@ -80,7 +80,7 @@ SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前�
 - 主界面的 Alt Manager 与 Switch 按钮、ClickGUI 的 IRC 与设置按钮目前只会显示占位提示。
 - Multiplayer 按钮打开原版多人游戏列表（不是 JelloPortal），Realms 按钮打开原版 Realms 界面。
 - 字体设置卡片目前没有实现从自定义字体文件夹导入和切换字体，只保留界面外观；全局字体固定为 Helvetica Neue Light + HarmonyOS Sans SC 回退。
-- 未安装 ModernUI 时，字体渲染是本模组自带的 ModernUI 风格实现：Helvetica 使用 AWT 抗锯齿、2 倍超采样、线性过滤和软阴影；安装 ModernUI 后由 ModernUI 接管渲染，SkyRat 只做字号兼容。
+- 字体渲染默认由内置的 ModernUI Lumen 接管；如果 ModernUI 因某种原因不可用，才退回本模组自带的 AWT 实现（Helvetica 使用 AWT 抗锯齿、2 倍超采样、线性过滤和软阴影）。
 - 主窗口标题栏仍由 Minecraft 控制，没有改成 Sigma 的窗口标题。
 
 ## 环境
@@ -90,7 +90,7 @@ SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前�
 | Minecraft | 26.4.0 |
 | Fabric Loader | 0.20.1+ |
 | Fabric API | 0.169.4+26.4 |
-| ModernUI（可选） | 3.13.0.14 Lumen |
+| ModernUI Lumen（内置） | 3.13.0.14 |
 | Fabric Loom | 1.20.2 |
 | Gradle Wrapper | 9.9.4 |
 | Java | 25+ |
@@ -103,7 +103,7 @@ SkyRat 是一个面向 **Minecraft 26.4.0** 的 Fabric 客户端模组，当前�
 .\gradlew.bat build
 ```
 
-构建产物位于 `build/libs/skyrat-1.0.0.jar`。
+构建产物位于 `build/libs/skyrat-1.0.0.jar`，其中已包含内置的 ModernUI Lumen，发布 jar 约 34MB。
 
 ## 开发运行
 
@@ -122,7 +122,8 @@ src/
 │  ├─ java/com/skyrat/SkyRat.java
 │  └─ resources/
 │     ├─ fabric.mod.json
-│     ├─ skyrat.mixins.json               # 字体图集分辨率与字形对齐 mixin
+│     ├─ skyrat.mixins.json               # 字体图集与字形提供器 mixin
+│     ├─ META-INF/jars/                   # 内置 ModernUI Lumen 文本引擎
 │     └─ assets/
 │        ├─ minecraft/font/default.json   # 全局默认字体覆盖
 │        └─ skyrat/
@@ -143,6 +144,6 @@ src/
 
 本项目整体以 **GNU GPL v3** 发布，详见 [LICENSE](LICENSE)。
 
-界面实现、交互参数、模块目录数据、字体与图片素材移植自 [SigmaClient](https://github.com/juzibujiji/SigmaClient)（GPL-3.0）。SigmaClient 的原项目与[上游 SigmaRebase](https://github.com/Sigma-Skidder-Team/SigmaRebase) 的版权归其作者所有。未安装 ModernUI 时，字体渲染采用 ModernUI 风格的自带实现：Java2D/AWT 抗锯齿字形、分数步进、超采样、线性过滤、按 GUI 缩放重烘焙和软阴影思路参考 [ModernUI](https://github.com/BloCamLimb/ModernUI) 与 ModernUI-MC；安装 ModernUI（如 ModernUI Lumen）时由其负责文本渲染，SkyRat 自动适配其字号机制。Helvetica Neue 与 HarmonyOS Sans SC 字体文件来自 SigmaClient 的字体资源，其字体本身的权利归各自权利人所有。
+界面实现、交互参数、模块目录数据、字体与图片素材移植自 [SigmaClient](https://github.com/juzibujiji/SigmaClient)（GPL-3.0）。SigmaClient 的原项目与[上游 SigmaRebase](https://github.com/Sigma-Skidder-Team/SigmaRebase) 的版权归其作者所有。文本渲染默认由随包内置的 [ModernUI Lumen](https://github.com/MOPELotus/ModernUI-MC-Lumen) 3.13.0.14 提供；AWT 后备路径和字号兼容实现参考 [ModernUI](https://github.com/BloCamLimb/ModernUI) 与 ModernUI-MC，内置组件的许可信息见 `LICENSES/ModernUI-Lumen-LGPL-3.0-or-later.txt` 和 `NOTICE`。Helvetica Neue 与 HarmonyOS Sans SC 字体文件来自 SigmaClient 的字体资源，其字体本身的权利归各自权利人所有。
 
 按键点击音效当前使用原版 `ui.button.click`，没有引入 Sigma 自定义的 MP3 点击音效。
