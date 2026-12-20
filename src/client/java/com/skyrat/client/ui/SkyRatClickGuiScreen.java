@@ -5,6 +5,8 @@ import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.skyrat.client.SkyRatClient;
+import com.skyrat.client.config.SkyRatProfile;
+import com.skyrat.client.config.SkyRatProfiles;
 import com.skyrat.client.module.ModuleCatalog;
 import com.skyrat.client.module.SkyRatModule;
 
@@ -49,6 +51,7 @@ public final class SkyRatClickGuiScreen extends Screen {
 	private float dragOffsetY;
 	private final SkyRatIrcPanel ircPanel;
 	private boolean ircMouseCapture;
+	private SkyRatConfigScreen configScreen;
 	private SkyRatSettingsOverlay settingsOverlay;
 	private int mouseX;
 	private int mouseY;
@@ -198,6 +201,13 @@ public final class SkyRatClickGuiScreen extends Screen {
 		this.mouseX = Math.round(graphics.mouseX() / scale);
 		this.mouseY = Math.round(graphics.mouseY() / scale);
 
+		if (this.configScreen != null) {
+			this.configScreen.updateAutoClose(this.mouseX, this.mouseY);
+			if (this.configScreen.isFinished()) {
+				this.configScreen = null;
+			}
+		}
+
 		float alphaFactor = this.alphaFactor();
 		this.updateHover(width, height);
 
@@ -222,6 +232,16 @@ public final class SkyRatClickGuiScreen extends Screen {
 		}
 		float childAlpha = Math.min(1.0F, alphaFactor) * fadeAmount;
 
+		SkyRatProfile currentConfig = SkyRatProfiles.get().getCurrentConfig();
+		if (currentConfig != null) {
+			String configName = currentConfig.getName();
+			UiFont.text(graphics, this.mc, UiFont.LIGHT_20, configName,
+					width - UiFont.width(this.mc, UiFont.LIGHT_20, configName) - 80.0F, height - 47.0F,
+					Ui.applyAlpha(Ui.LIGHT_GREYISH_BLUE,
+							0.5F * Math.max(0.0F, Math.min(1.0F, alphaFactor))),
+					UiFont.H.LEFT, UiFont.V.TOP, false);
+		}
+
 		float childScale = 1.5F - alphaFactor * 0.5F;
 		for (CategoryPanel panel : this.panels) {
 			float centerX = panel.x + PANEL_WIDTH / 2.0F;
@@ -230,16 +250,22 @@ public final class SkyRatClickGuiScreen extends Screen {
 			int offsetY = (int) ((centerY - height / 2.0F) * (1.0F - alphaFactor) * 0.5F);
 
 			graphics.pose().pushMatrix();
-			graphics.pose().translate(offsetX, offsetY);
+			// PanelGroup calls method13224 (scale around its centre) before
+			// method13225 (translation); OpenGL post-multiplies, so the offset is
+			// applied in the panel's local coordinate space.
 			graphics.pose().translate(centerX, centerY);
 			graphics.pose().scale(childScale, childScale);
 			graphics.pose().translate(-centerX, -centerY);
+			graphics.pose().translate(offsetX, offsetY);
 			this.drawPanel(graphics, panel, childAlpha);
 			graphics.pose().popMatrix();
 		}
 		this.drawAuxButtons(graphics, width, height, childAlpha);
 		if (this.ircPanel.isVisible()) {
 			this.ircPanel.render(graphics, this.mouseX, this.mouseY, childAlpha);
+		}
+		if (this.configScreen != null) {
+			this.configScreen.render(graphics, this.mouseX, this.mouseY);
 		}
 		Ui.popScaled(graphics);
 
@@ -300,7 +326,10 @@ public final class SkyRatClickGuiScreen extends Screen {
 
 	private void updateHover(int width, int height) {
 		long nowMs = System.currentTimeMillis();
-		boolean canHover = this.settingsOverlay == null;
+		boolean coveredByOverlay = this.settingsOverlay != null
+				|| (this.configScreen != null && this.configScreen.contains(this.mouseX, this.mouseY))
+				|| (this.ircPanel.isVisible() && this.ircPanel.contains(this.mouseX, this.mouseY));
+		boolean canHover = !coveredByOverlay;
 		CategoryPanel topPanel = null;
 		if (canHover) {
 			for (int i = this.panels.size() - 1; i >= 0; i--) {
@@ -439,6 +468,13 @@ public final class SkyRatClickGuiScreen extends Screen {
 		}
 		int designWidth = this.mc.getWindow().getScreenWidth();
 		int designHeight = this.mc.getWindow().getScreenHeight();
+		if (this.configScreen != null) {
+			if (this.configScreen.contains(mouseX, mouseY)) {
+				this.configScreen.mouseClicked(mouseX, mouseY, event.isRightMouse());
+				return true;
+			}
+			this.configScreen.onOutsideClick(mouseX, mouseY);
+		}
 		if (this.ircPanel.isVisible()) {
 			if (this.ircPanel.contains(mouseX, mouseY)) {
 				this.ircMouseCapture = true;
@@ -456,7 +492,14 @@ public final class SkyRatClickGuiScreen extends Screen {
 				return true;
 			}
 			if (Ui.inside(mouseX, mouseY, designWidth - 69.0F, designHeight - 55.0F, 55, 41)) {
-				this.showNotice("Config screen is not available in SkyRat yet.");
+				if (this.configScreen == null) {
+					this.configScreen = new SkyRatConfigScreen(designWidth, designHeight);
+				} else {
+					// ConfigScreen arrived in children after the buttons; its own
+					// bounds cover the options icon, so this is only the original
+					// More-button toggle path for a popover that is already gone.
+					this.configScreen = null;
+				}
 				return true;
 			}
 		}
@@ -555,6 +598,10 @@ public final class SkyRatClickGuiScreen extends Screen {
 		}
 		float mouseX = Ui.toDesignX(this.mc, x);
 		float mouseY = Ui.toDesignY(this.mc, y);
+		if (this.configScreen != null && this.configScreen.contains(mouseX, mouseY)) {
+			this.configScreen.mouseScrolled(mouseX, mouseY, scrollY);
+			return true;
+		}
 		if (this.ircPanel.isVisible() && this.ircPanel.contains(mouseX, mouseY)) {
 			return true;
 		}
@@ -595,20 +642,24 @@ public final class SkyRatClickGuiScreen extends Screen {
 			}
 			return true;
 		}
-		boolean ircHandled = this.ircPanel.isVisible() && this.ircPanel.keyPressed(event);
+		boolean configEditing = this.configScreen != null && this.configScreen.isEditing();
+		boolean configHandled = configEditing && this.configScreen.keyPressed(event);
+		boolean ircFocused = this.ircPanel.isVisible() && this.ircPanel.isInputFocused();
+		boolean ircHandled = !configEditing && this.ircPanel.isVisible() && this.ircPanel.keyPressed(event);
 		if (escape) {
 			this.toggleScreenAnimation();
 			return true;
 		}
 		if (guiKey) {
-			// A focused IRC message field counts as a focused TextField in Sigma.
-			if (this.ircPanel.isVisible() && this.ircPanel.isInputFocused()) {
+			// A focused TextField (profile rename or IRC message) blocks the
+			// ClickGUI binding in ClickGuiScreen.keyPressed.
+			if (configEditing || ircFocused) {
 				return true;
 			}
 			this.toggleScreenAnimation();
 			return true;
 		}
-		if (ircHandled) {
+		if (configHandled || ircHandled) {
 			return true;
 		}
 		return super.keyPressed(event);
@@ -618,6 +669,9 @@ public final class SkyRatClickGuiScreen extends Screen {
 	public boolean charTyped(CharacterEvent event) {
 		if (this.settingsOverlay != null) {
 			this.settingsOverlay.charTyped(event);
+			return true;
+		}
+		if (this.configScreen != null && this.configScreen.charTyped(event)) {
 			return true;
 		}
 		if (this.ircPanel.isVisible() && this.ircPanel.charTyped(event)) {
