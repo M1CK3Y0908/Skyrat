@@ -1,10 +1,8 @@
-# Sigma 26.4.1 — visual-only direct client migration
+# Sigma 26.4.1 — visual-only direct client
 
-This branch is the in-progress migration of the old SigmaClient Minecraft 1.16.4 visual client to a
+This repository hosts the migration of the old SigmaClient Minecraft 1.16.4 visual client to a
 directly modified Minecraft 26.4.1 client. It does not use Fabric, Fabric API, ModernUI or a mod loader.
-
-The Fabric-based SkyRat mod remains on `main` until this migration produces a runnable and verified
-client. The final step of this work is to replace `main` with the migrated Sigma client.
+The previous Fabric-based SkyRat mod is preserved in git history; `main` now carries the direct client.
 
 ![Migrated Sigma main menu running on Minecraft 26.4.1](docs/main-menu.png)
 
@@ -102,24 +100,22 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-25.0.3'
 
 The patched client is written to `build/libs/Sigma-26.4.1-client.jar`.
 
-Migration-only diagnostics behind JVM switches (`sigma.migration.screenshot`, `.debug`,
-`.loadWorld`, `.clickgui`, `.clickguiRightClick`, `.clickguiSettingClick`, `.autoClose`, `.pointer`
-and `.autoClick`) are present while screens are being verified and will be removed before the final
-client overwrite.
+The final client was built from a clean tree and launched on Minecraft 26.4.1 without any migration
+JVM flags; the injected title hook reached the migrated main menu with no startup errors. The
+KeyStrokes/ActiveMods HUD, ClickGui, right-click settings panel and checkbox interaction were
+exercised in a local world before the migration-only diagnostics were removed.
 
-## Next phase
+## Scope and known placeholders
 
-Port the remaining legacy visual source from `legacy/visual-src` into `src/main/java`:
-
-1. Add the remaining visual HUD modules (for example Coords/Compass and a visual-only InfoHUD) so the
-   ClickGui gains its category panels and settings coverage grows.
-2. Finish the main menu (Changelog and the remaining visual-only destinations).
-3. Port the remaining retained visual screens/overlays that do not depend on gameplay, network,
-   audio, disk persistence or chat sending.
-4. Remove all gameplay, network, audio, disk, chat and other non-visual behavior, then remove the
-   migration diagnostics.
-5. Run the full local verification and replace `main` with this migration.
-
-No Fabric or ModernUI runtime will be part of the final client.
+- This is a visual-only client. Combat, movement, world, player, item and exploit modules, network/IRC,
+  audio/music playback, config/profile disk persistence, chat sending, Alt Manager, external-service
+  integration and other non-visual Sigma behavior are not present in the compiled client.
+- The retained main menu's Changelog, Alt Manager, Switch and Realms buttons keep their visual
+  hover/click animation but currently have no destination. `ChangelogScreen` and the remaining
+  optional visual HUD screens/widgets remain available under `legacy/visual-src` for a future pass.
+- The ClickGui settings panel supports the visual Boolean, Number, Mode, Colour and SubOption setting
+  types. The old Input/Textbox/SpeedRamp/FontSwitch setting widgets are not compiled.
+- The module registry currently contains the retained `ActiveMods` and `KeyStrokes` visual modules.
+- No Fabric or ModernUI runtime is part of the client.
 
 The original Sigma source is GPL-3.0 licensed; see `LICENSE` and `NOTICE`.

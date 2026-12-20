@@ -1,20 +1,14 @@
 package com.mentalfrostbyte.jello.migration;
 
-import com.mentalfrostbyte.jello.gui.base.elements.impl.button.types.TextButton;
-import com.mentalfrostbyte.jello.gui.combined.CustomGuiScreen;
 import com.mentalfrostbyte.jello.gui.impl.jello.mainmenu.MainMenuScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Minimal 26.4 screen host for the retained Sigma main-menu GUI. It owns the
@@ -23,14 +17,11 @@ import org.slf4j.LoggerFactory;
  * inside the migrated design-pixel pose.
  */
 public final class SigmaMenuHostScreen extends Screen {
-	private static final Logger LOGGER = LoggerFactory.getLogger("SigmaMigration");
 	private static final int KEY_ESCAPE = InputConstants.KEY_ESCAPE;
 
 	private MainMenuScreen root;
 	private int lastMouseX;
 	private int lastMouseY;
-	private boolean hasPointer;
-	private int debugTicks;
 
 	public SigmaMenuHostScreen() {
 		super(Component.literal("Sigma"));
@@ -72,8 +63,6 @@ public final class SigmaMenuHostScreen extends Screen {
 		int mouseY = Math.round(graphics.mouseY() / scale);
 		this.lastMouseX = Math.max(0, Math.min(width, mouseX));
 		this.lastMouseY = Math.max(0, Math.min(height, mouseY));
-		this.hasPointer = true;
-		this.applyDebugPointer();
 
 		SigmaRenderContext.enter(graphics);
 		try {
@@ -88,71 +77,8 @@ public final class SigmaMenuHostScreen extends Screen {
 	@Override
 	public void tick() {
 		super.tick();
-		this.applyDebugPointer();
 		if (this.root != null) {
 			this.root.updatePanelDimensions(this.lastMouseX, this.lastMouseY);
-		}
-		if (++this.debugTicks == 160 && Boolean.getBoolean("sigma.migration.screenshot")) {
-			Screenshot.grab(this.minecraft, false);
-		}
-		if (Boolean.getBoolean("sigma.migration.debug")
-				&& (this.debugTicks == 40 || this.debugTicks == 80 || this.debugTicks == 160)) {
-			LOGGER.info("[SigmaDebug] hasPointer={} mouse=({},{}) root={}", this.hasPointer, this.lastMouseX,
-					this.lastMouseY, this.root == null ? "null" : "present");
-			if (this.root != null) {
-				for (CustomGuiScreen child : this.root.getChildren()) {
-					this.logDebugTree(child, 1);
-				}
-			}
-		}
-		if (this.debugTicks == 140 && Boolean.getBoolean("sigma.migration.autoClick") && this.root != null) {
-			int clickX = this.lastMouseX;
-			int clickY = this.lastMouseY;
-			LOGGER.info("[SigmaDebug] injecting click at ({},{})", clickX, clickY);
-			this.root.onClick(clickX, clickY, 0);
-			this.root.onClick2(clickX, clickY, 0);
-			Thread screenshotThread = new Thread(() -> {
-				try {
-					Thread.sleep(2000L);
-				} catch (InterruptedException ignored) {
-				}
-				Minecraft.getInstance().execute(() -> Screenshot.grab(Minecraft.getInstance(), false));
-			}, "Sigma-AutoClick-Screenshot");
-			screenshotThread.setDaemon(true);
-			screenshotThread.start();
-		}
-	}
-
-	private void applyDebugPointer() {
-		String pointer = System.getProperty("sigma.migration.pointer");
-		if (pointer == null || pointer.isBlank()) {
-			return;
-		}
-		String[] parts = pointer.split(",");
-		if (parts.length != 2) {
-			return;
-		}
-		try {
-			this.setDesignPointer(Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim()));
-		} catch (NumberFormatException ignored) {
-		}
-	}
-
-	private void logDebugTree(CustomGuiScreen node, int depth) {
-		if (node == null) {
-			return;
-		}
-		if (depth <= 3 || node.getName().matches("switch|changelog|quit|Singleplayer|Multiplayer|Realms|Options|Alt Manager")) {
-			LOGGER.info("[SigmaDebug] {}{} xy=({},{}) wh=({},{}) hovered={} inside={} visible={}",
-					"  ".repeat(depth), node.getName(), node.getXA(), node.getYA(), node.getWidthA(), node.getHeightA(),
-					node.isHovered(), node.method13298(), node.isSelfVisible());
-			if (node instanceof TextButton textButton) {
-				LOGGER.info("[SigmaDebug] {}  lineAnim direction={} percent={}", "  ".repeat(depth),
-						textButton.lineAnim.getDirection(), textButton.lineAnim.calcPercent());
-			}
-		}
-		for (CustomGuiScreen child : node.getChildren()) {
-			this.logDebugTree(child, depth + 1);
 		}
 	}
 
@@ -198,6 +124,7 @@ public final class SigmaMenuHostScreen extends Screen {
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
 		this.updatePointer(x, y);
 		if (this.root != null) {
+			this.root.updatePanelDimensions(this.lastMouseX, this.lastMouseY);
 			this.root.voidEvent3((float) scrollY);
 		}
 		return true;
@@ -236,7 +163,6 @@ public final class SigmaMenuHostScreen extends Screen {
 		int height = this.minecraft.getWindow().getScreenHeight();
 		this.lastMouseX = Math.max(0, Math.min(width, mouseX));
 		this.lastMouseY = Math.max(0, Math.min(height, mouseY));
-		this.hasPointer = true;
 	}
 
 	@Override

@@ -2,16 +2,12 @@ package com.mentalfrostbyte.jello.migration;
 
 import com.mentalfrostbyte.jello.gui.impl.jello.ingame.clickgui.ClickGuiScreen;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * 26.4 host for the retained Jello ClickGui. It mirrors the old GuiManager's
@@ -19,7 +15,6 @@ import org.slf4j.LoggerFactory;
  * migrated design-pixel renderer.
  */
 public final class SigmaClickGuiHostScreen extends Screen {
-    private static final Logger LOGGER = LoggerFactory.getLogger("SigmaMigration");
     private static final int KEY_ESCAPE = InputConstants.KEY_ESCAPE;
     private static final int KEY_RIGHT_SHIFT = InputConstants.KEY_RSHIFT;
 
@@ -27,7 +22,6 @@ public final class SigmaClickGuiHostScreen extends Screen {
     private ClickGuiScreen root;
     private int lastMouseX;
     private int lastMouseY;
-    private int debugTicks;
 
     public SigmaClickGuiHostScreen(Screen previousScreen) {
         super(Component.literal("Click GUI"));
@@ -93,29 +87,6 @@ public final class SigmaClickGuiHostScreen extends Screen {
         super.tick();
         if (this.root != null) {
             this.root.updatePanelDimensions(this.lastMouseX, this.lastMouseY);
-        }
-        if (++this.debugTicks == 160 && Boolean.getBoolean("sigma.migration.screenshot")) {
-            Screenshot.grab(this.minecraft, false);
-        }
-        if (this.debugTicks == 100 && Boolean.getBoolean("sigma.migration.clickguiRightClick") && this.root != null) {
-            int clickX = 130;
-            int clickY = 105;
-            this.root.updatePanelDimensions(clickX, clickY);
-            this.root.onClick(clickX, clickY, 1);
-            this.root.onClick2(clickX, clickY, 1);
-            LOGGER.info("[SigmaDebug] right-clicked first module row at ({},{})", clickX, clickY);
-        }
-        if (this.debugTicks == 130 && Boolean.getBoolean("sigma.migration.clickguiSettingClick") && this.root != null) {
-            int clickX = 635;
-            int clickY = 226;
-            this.root.updatePanelDimensions(clickX, clickY);
-            this.root.onClick(clickX, clickY, 0);
-            this.root.onClick2(clickX, clickY, 0);
-            LOGGER.info("[SigmaDebug] clicked ActiveMods Animations checkbox at ({},{})", clickX, clickY);
-        }
-        if (this.debugTicks == 200 && Boolean.getBoolean("sigma.migration.autoClose") && this.root != null) {
-            LOGGER.info("[SigmaDebug] closing ClickGui through its key handler");
-            this.root.keyPressed(KEY_RIGHT_SHIFT);
         }
     }
 
