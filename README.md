@@ -10,7 +10,7 @@ The previous Fabric-based SkyRat mod is preserved in git history; `main` now car
 
 ![Retained Sigma Changelog overlay](docs/changelog.png)
 
-![Retained Jello ClickGui with the migrated visual modules over a blurred 26.4.1 world](docs/clickgui.png)
+![Retained Jello ClickGui with BrainFreeze snow and the migrated visual modules over a blurred 26.4.1 world](docs/clickgui.png)
 
 ![Right-click settings panel for the migrated ActiveMods module](docs/clickgui-settings.png)
 
@@ -46,9 +46,9 @@ re-creation:
 ### Visual module core, KeyStrokes and ClickGui
 
 - The old module base, settings classes, event bus and module categories were migrated to a
-  visual-only `ModuleManager`. Only retained visual modules exist: currently `ActiveMods`, `Compass`,
-  `Coords` and `KeyStrokes`. No combat, movement, world, player, item or exploit modules are
-  registered.
+  visual-only `ModuleManager`. Only retained visual modules exist: currently `ActiveMods`,
+  `BrainFreeze`, `Compass`, `Coords` and `KeyStrokes`. No combat, movement, world, player, item or
+  exploit modules are registered.
 - `ActiveMods` (the Jello array-list HUD), `KeyStrokes`, `Compass` and `Coords` are migrated from the
   old Jello modules and enabled in the visual-only default profile. Old 1.16.4 keybinding/event-bus
   hooks were adapted to 26.4 `KeyMapping`/player/entity APIs while keeping the original layouts,
@@ -59,6 +59,10 @@ re-creation:
   panel with the original `PanelGroup`, `ModListView`, `ScrollableContentPanel`, `VerticalScrollBar`,
   `SettingGroup` and `SettingPanel` classes. The world behind it is blurred through 26.4's GUI
   stratum blur, matching the old backdrop.
+- `BrainFreeze` and the retained `BrainFreezeOverlay` are migrated: enabling the module draws the
+  original animated snow particles over the blurred ClickGui backdrop, behind the panels. The old
+  snow/AnimationManager classes were adapted to 26.4 window dimensions and verified in the ClickGui.
+  The module is enabled in the visual-only default profile.
 - Module rows can be toggled; right-clicking a row opens the retained settings panel. `ActiveMods`
   exposes its `Size` (mode dropdown) and `Animations` (checkbox) settings, both rendered by the
   migrated `Dropdown`/`Checkbox`/`Slider`/`ColorPicker` widget set. The settings panel opening and the
@@ -69,8 +73,8 @@ re-creation:
 - The settings panel currently supports the visual setting types Boolean, Number, Mode, Colour and
   SubOption. Input/Textbox/SpeedRamp/FontSwitch are intentionally omitted with their non-visual or
   deprecated widgets. Non-visual ClickGui sections from the old screen (music player, IRC,
-  profiles/config persistence, Audio/YouTube managers, notifications, BrainFreeze, Alt Manager) are
-  intentionally not being ported.
+  profiles/config persistence, Audio/YouTube managers, notifications, Alt Manager) are intentionally
+  not being ported.
 
 ### Rendering and font migration layer
 
@@ -110,9 +114,9 @@ The patched client is written to `build/libs/Sigma-26.4.1-client.jar`.
 
 The final client was built from a clean tree and launched on Minecraft 26.4.1 without any migration
 JVM flags; the injected title hook reached the migrated main menu with no startup errors. During
-development, the Changelog open/Escape-close flow, the four-module HUD, the four-row ClickGui,
-right-click settings and checkbox interaction were exercised in a local 26.4.1 world before the
-migration-only diagnostics were removed.
+development, the Changelog open/Escape-close flow, the four-module HUD, the five-row ClickGui with
+BrainFreeze snow, right-click settings and checkbox interaction were exercised in a local 26.4.1 world
+before the migration-only diagnostics were removed.
 
 ## Scope and known placeholders
 
@@ -125,8 +129,8 @@ migration-only diagnostics were removed.
   `legacy/visual-src` for a future pass.
 - The ClickGui settings panel supports the visual Boolean, Number, Mode, Colour and SubOption setting
   types. The old Input/Textbox/SpeedRamp/FontSwitch setting widgets are not compiled.
-- The module registry currently contains the retained `ActiveMods`, `Compass`, `Coords` and
-  `KeyStrokes` visual modules.
+- The module registry currently contains the retained `ActiveMods`, `BrainFreeze`, `Compass`, `Coords`
+  and `KeyStrokes` visual modules.
 - No Fabric or ModernUI runtime is part of the client.
 
 The original Sigma source is GPL-3.0 licensed; see `LICENSE` and `NOTICE`.

@@ -8,6 +8,7 @@ import com.mentalfrostbyte.jello.gui.impl.jello.ingame.clickgui.groups.PanelGrou
 import com.mentalfrostbyte.jello.gui.impl.jello.ingame.clickgui.groups.SettingGroup;
 import com.mentalfrostbyte.jello.module.Module;
 import com.mentalfrostbyte.jello.module.data.ModuleCategory;
+import com.mentalfrostbyte.jello.module.impl.gui.jello.BrainFreeze;
 import com.mentalfrostbyte.jello.util.client.render.theme.ClientColors;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil2;
@@ -35,6 +36,7 @@ public class ClickGuiScreen extends Screen {
     private static final int KEY_RIGHT_SHIFT = InputConstants.KEY_RSHIFT;
 
     private final Map<ModuleCategory, PanelGroup> categoryPanels = new HashMap<>();
+    public BrainFreezeOverlay brainFreeze;
     public SettingGroup settingGroup;
     private Runnable onClose;
 
@@ -45,6 +47,7 @@ public class ClickGuiScreen extends Screen {
         // animation.
         this.animationCompleted = true;
         this.animationStarted = false;
+        this.addToList(this.brainFreeze = new BrainFreezeOverlay(this, "brainFreeze"));
         int x = 30;
         int y = 30;
 
@@ -79,6 +82,9 @@ public class ClickGuiScreen extends Screen {
     @Override
     public void updatePanelDimensions(int newHeight, int newWidth) {
         super.updatePanelDimensions(newHeight, newWidth);
+
+        BrainFreeze brainFreezeModule = Client.getInstance().moduleManager.getModuleByClass(BrainFreeze.class);
+        this.brainFreeze.setSelfVisible(brainFreezeModule != null && brainFreezeModule.isEnabled());
 
         if (this.animationProgress.getDirection() == Animation.Direction.BACKWARDS && this.settingGroup != null
                 && !this.settingGroup.field20671) {

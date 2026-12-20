@@ -18,7 +18,7 @@ public class BrainFreezeOverlay extends AnimatedIconPanel {
     public RandomIntGenerator random = new RandomIntGenerator();
 
     public BrainFreezeOverlay(CustomGuiScreen parentScreen, String name) {
-        super(parentScreen, name, 0, 0, Minecraft.getInstance().getMainWindow().getWidth(), Minecraft.getInstance().getMainWindow().getHeight(), false);
+        super(parentScreen, name, 0, 0, Minecraft.getInstance().getWindow().getScreenWidth(), Minecraft.getInstance().getWindow().getScreenHeight(), false);
         this.setFocused(false);
         this.setHovered(false);
         this.setReAddChildren(false);
@@ -38,8 +38,11 @@ public class BrainFreezeOverlay extends AnimatedIconPanel {
 
     @Override
     public void draw(float partialTicks) {
-        int scaledWidth = Minecraft.getInstance().getMainWindow().getScaledWidth();
-        int scaledHeight = Minecraft.getInstance().getMainWindow().getScaledHeight();
+        // The migrated GUI renders in window-pixel design space. The old snow effect
+        // used half the window size and doubled particle positions; keep that
+        // relationship so it still covers the full screen at any GUI scale.
+        int scaledWidth = Minecraft.getInstance().getWindow().getScreenWidth() / 2;
+        int scaledHeight = Minecraft.getInstance().getWindow().getScreenHeight() / 2;
         int halfScreenWidth = scaledWidth / 2;
 
         boolean shouldUpdate;

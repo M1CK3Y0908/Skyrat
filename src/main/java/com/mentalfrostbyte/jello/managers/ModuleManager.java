@@ -3,6 +3,7 @@ package com.mentalfrostbyte.jello.managers;
 import com.mentalfrostbyte.jello.module.Module;
 import com.mentalfrostbyte.jello.module.data.ModuleCategory;
 import com.mentalfrostbyte.jello.module.impl.gui.jello.ActiveMods;
+import com.mentalfrostbyte.jello.module.impl.gui.jello.BrainFreeze;
 import com.mentalfrostbyte.jello.module.impl.gui.jello.Compass;
 import com.mentalfrostbyte.jello.module.impl.gui.jello.Coords;
 import com.mentalfrostbyte.jello.module.impl.gui.jello.KeyStrokes;
@@ -27,6 +28,7 @@ public class ModuleManager {
     public ModuleManager() {
         this.register(new KeyStrokes());
         this.register(new ActiveMods());
+        this.register(new BrainFreeze());
         this.register(new Compass());
         this.register(new Coords());
 
@@ -59,10 +61,12 @@ public class ModuleManager {
     }
 
     private void enableDefaults() {
-        // All retained HUD visuals are enabled in the visual-only default
-        // profile: key display, active-mod list, compass and coordinates.
+        // All retained visual modules are enabled in the visual-only default
+        // profile: key display, active-mod list, BrainFreeze snow, compass and
+        // coordinates.
         this.getModuleByClass(KeyStrokes.class).setEnabled(true);
         this.getModuleByClass(ActiveMods.class).setEnabled(true);
+        this.getModuleByClass(BrainFreeze.class).setEnabled(true);
         this.getModuleByClass(Compass.class).setEnabled(true);
         this.getModuleByClass(Coords.class).setEnabled(true);
     }
