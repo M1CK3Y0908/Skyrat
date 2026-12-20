@@ -6,7 +6,6 @@ import com.google.gson.JsonParseException;
 import com.mentalfrostbyte.jello.module.settings.Setting;
 import com.mentalfrostbyte.jello.module.settings.SettingType;
 import com.mentalfrostbyte.jello.util.system.other.GsonUtil;
-import org.jetbrains.annotations.NotNull;
 
 public class SpeedRampSetting extends Setting<SpeedRampSetting.SpeedRamp> {
     public SpeedRampSetting(String name, String description, float start, float middle, float end, float max) {
@@ -36,7 +35,7 @@ public class SpeedRampSetting extends Setting<SpeedRampSetting.SpeedRamp> {
     }
 
     @Override
-    public @NotNull SpeedRampSetting.SpeedRamp getCurrentValue() {
+    public SpeedRampSetting.SpeedRamp getCurrentValue() {
         return this.currentValue;
     }
 

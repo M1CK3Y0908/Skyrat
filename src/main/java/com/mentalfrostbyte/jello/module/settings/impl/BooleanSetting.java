@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.mentalfrostbyte.jello.module.settings.Setting;
 import com.mentalfrostbyte.jello.module.settings.SettingType;
 import com.mentalfrostbyte.jello.util.system.other.GsonUtil;
-import org.jetbrains.annotations.NotNull;
 
 public class BooleanSetting extends Setting<Boolean> {
     public BooleanSetting(String name, String description, boolean value) {
@@ -15,7 +14,7 @@ public class BooleanSetting extends Setting<Boolean> {
         super.updateCurrentValue(value, notify);
     }
 
-    public @NotNull Boolean getCurrentValue() {
+    public Boolean getCurrentValue() {
         return this.currentValue;
     }
 

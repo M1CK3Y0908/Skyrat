@@ -7,8 +7,7 @@ import com.mentalfrostbyte.jello.gui.combined.ContentSize;
 import com.mentalfrostbyte.jello.gui.base.interfaces.IWidthSetter;
 import com.mentalfrostbyte.jello.util.client.render.theme.ColorHelper;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
-import com.mojang.blaze3d.platform.GlStateManager;
-import org.lwjgl.opengl.GL11;
+import com.mentalfrostbyte.jello.migration.SigmaGl;
 import org.newdawn.slick.TrueTypeFont;
 
 public class ScrollableContentPanel extends AnimatedIconPanel {
@@ -105,17 +104,13 @@ public class ScrollableContentPanel extends AnimatedIconPanel {
     * 无论列表有多少首歌，每帧只渲染屏幕上能看到的那几条。
     */
    private void drawVirtualScrolled(float partialTicks) {
-      GlStateManager.enableAlphaTest();
-      GL11.glAlphaFunc(519, 0.0F);
-      GL11.glTranslatef((float) this.getXA(), (float) this.getYA(), 0.0F);
+      SigmaGl.glTranslatef((float) this.getXA(), (float) this.getYA(), 0.0F);
 
       // 先绘制 buttonList 中的子元素（带可见性裁剪）。
       // 必须在滚动条之前绘制，否则开启的模块按钮（更宽、蓝色）会覆盖滚动条。
       if (this.buttonList.isSelfVisible()) {
-         GL11.glPushMatrix();
-         GlStateManager.enableAlphaTest();
-         GL11.glAlphaFunc(519, 0.0F);
-         GL11.glTranslatef((float) this.buttonList.getXA(), (float) this.buttonList.getYA(), 0.0F);
+         SigmaGl.glPushMatrix();
+            SigmaGl.glTranslatef((float) this.buttonList.getXA(), (float) this.buttonList.getYA(), 0.0F);
 
          int scrollOffset = this.method13513();
          int viewportHeight = this.getHeightA();
@@ -127,21 +122,21 @@ public class ScrollableContentPanel extends AnimatedIconPanel {
                // 只渲染在可见区域内的子元素（带一个元素高度的缓冲区）
                if (childY + childHeight >= scrollOffset - childHeight
                        && childY <= scrollOffset + viewportHeight + childHeight) {
-                  GL11.glPushMatrix();
+                  SigmaGl.glPushMatrix();
                   child.draw(partialTicks);
-                  GL11.glPopMatrix();
+                  SigmaGl.glPopMatrix();
                }
             }
          }
 
-         GL11.glPopMatrix();
+         SigmaGl.glPopMatrix();
       }
 
       // 最后绘制滚动条（始终渲染且置于最上层），保证不被模块按钮覆盖
       if (this.scrollBar.isSelfVisible()) {
-         GL11.glPushMatrix();
+         SigmaGl.glPushMatrix();
          this.scrollBar.draw(partialTicks);
-         GL11.glPopMatrix();
+         SigmaGl.glPopMatrix();
       }
    }
 

@@ -1,18 +1,9 @@
 package com.mentalfrostbyte.jello.module;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.mentalfrostbyte.Client;
 import com.mentalfrostbyte.jello.module.data.InDevelopment;
 import com.mentalfrostbyte.jello.module.data.ModuleCategory;
-import com.mentalfrostbyte.jello.module.data.ModuleWithModuleSettings;
-import com.mentalfrostbyte.jello.module.impl.gui.jello.ActiveMods;
-import com.mentalfrostbyte.jello.util.client.ClientMode;
 import com.mentalfrostbyte.jello.module.settings.Setting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.SimpleSound;
-import net.minecraft.util.SoundEvents;
 import team.sdhq.eventBus.EventBus;
 
 import java.util.ArrayList;
@@ -20,15 +11,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Visual-only migration of the old Sigma module base. The original class bundled
+ * client-mode switches, activation sounds and config serialization. Those
+ * non-visual concerns are removed; module state and settings remain so the
+ * retained ClickGui can display and configure visual modules.
+ */
 public class Module {
-
     public static Minecraft mc = Minecraft.getInstance();
     public String name;
     public String descriptor;
     public ModuleCategory category;
     public boolean enabled;
     public boolean allowed;
-    //    public boolean hiddenFromActiveMods;
     private boolean availableOnClassic = true;
     private Module someMod = null;
 
@@ -109,56 +104,6 @@ public class Module {
         }
     }
 
-    public JsonObject initialize(JsonObject config) throws JsonParseException {
-        JsonArray options = config.getAsJsonArray("options");
-
-        this.enabled = config.get("enabled").getAsBoolean();
-
-        this.allowed = config.get("allowed").getAsBoolean();
-
-        if (options != null) {
-            for (int i = 0; i < options.size(); i++) {
-                JsonObject settingCfg = options.get(i).getAsJsonObject();
-                String optName = settingCfg.get("name").getAsString();
-
-                for (Setting<?> setting : this.settingMap.values()) {
-                    if (setting.getName().equals(optName)) {
-                        try {
-                            setting.loadCurrentValueFromJSONObject(settingCfg);
-                        } catch (JsonParseException jsonException) {
-                            System.err.println("Could not initialize settings of " + this.getName() + "." + setting.getName() + " from config.");
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (this.enabled && mc.world != null) {
-            this.onEnable();
-        }
-
-        return config;
-    }
-
-    public JsonObject buildUpModuleData(JsonObject obj) {
-        try {
-            obj.addProperty("name", this.getName());
-            obj.addProperty("enabled", this.enabled);
-            obj.addProperty("allowed", this.isAllowed());
-            JsonArray jsonArray = new JsonArray();
-
-            for (Setting<?> s : this.settingMap.values()) {
-                jsonArray.add(s.buildUpSettingData(new JsonObject()));
-            }
-
-            obj.add("options", jsonArray);
-            return obj;
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
     public String getFormattedName() {
         return this.name;
     }
@@ -173,7 +118,6 @@ public class Module {
 
     public void onEnable() {
         if (this.getClass().isAnnotationPresent(InDevelopment.class) && !moduleList.contains(this.getClass())) {
-            System.err.println("This mod is still in development. Be careful!");
             moduleList.add(this.getClass());
         }
     }
@@ -182,13 +126,7 @@ public class Module {
     }
 
     public ModuleCategory getCategoryBasedOnMode() {
-        if (Client.getInstance().clientMode == ClientMode.CLASSIC && this.category == ModuleCategory.ITEM) {
-            return ModuleCategory.PLAYER;
-        } else {
-            return Client.getInstance().clientMode == ClientMode.CLASSIC && this.category == ModuleCategory.EXPLOIT
-                    ? ModuleCategory.MISC
-                    : this.category;
-        }
+        return this.category;
     }
 
     public int getRandomAssOffset() {
@@ -200,16 +138,13 @@ public class Module {
     }
 
     public boolean isEnabled() {
-        if (Client.getInstance().clientMode != ClientMode.NOADDONS) {
-            return (Client.getInstance().clientMode != ClientMode.CLASSIC || this.isAvailableOnClassic()) && this.enabled;
-        } else {
-            return false;
-        }
+        return this.enabled;
     }
 
     public void setState(boolean enabled) {
         if (this.enabled != enabled) {
-            if (!(this.enabled = enabled)) {
+            this.enabled = enabled;
+            if (!enabled) {
                 EventBus.unregister(this);
                 this.onDisable();
             } else {
@@ -221,42 +156,22 @@ public class Module {
 
     public void setEnabledBasic(boolean enabled) {
         this.enabled = enabled;
-        if (!this.enabled) {
-            EventBus.unregister(this);
-        } else {
+        if (enabled) {
             EventBus.register(this);
+        } else {
+            EventBus.unregister(this);
         }
     }
 
     public void setEnabled(boolean newEnabled) {
         if (this.enabled != newEnabled) {
-            if (!(this.enabled = newEnabled)) {
+            if (!newEnabled) {
+                this.enabled = false;
                 EventBus.unregister(this);
-                if (!(this instanceof ModuleWithModuleSettings)) {
-                    if (Client.getInstance().clientMode == ClientMode.JELLO
-                            && Client.getInstance().moduleManager.getModuleByClass(ActiveMods.class).getBooleanValueFromSettingName("Sound")) {
-                        Client.getInstance().soundManager.play("deactivate");
-                    }
-
-                    if (Client.getInstance().clientMode == ClientMode.CLASSIC
-                            && Client.getInstance().moduleManager.getModuleByClass(com.mentalfrostbyte.jello.module.impl.gui.classic.ActiveMods.class).getBooleanValueFromSettingName("Sound")) {
-                        Minecraft.getInstance().getSoundHandler().play(SimpleSound.master(SoundEvents.BLOCK_STONE_BUTTON_CLICK_ON, 0.6F));
-                    }
-                }
-
                 this.onDisable();
             } else {
+                this.enabled = true;
                 EventBus.register(this);
-                if (Client.getInstance().clientMode == ClientMode.JELLO
-                        && Client.getInstance().moduleManager.getModuleByClass(ActiveMods.class).getBooleanValueFromSettingName("Sound")) {
-                    Client.getInstance().soundManager.play("activate");
-                }
-
-                if (Client.getInstance().clientMode == ClientMode.CLASSIC
-                        && Client.getInstance().moduleManager.getModuleByClass(com.mentalfrostbyte.jello.module.impl.gui.classic.ActiveMods.class).getBooleanValueFromSettingName("Sound")) {
-                    Minecraft.getInstance().getSoundHandler().play(SimpleSound.master(SoundEvents.BLOCK_STONE_BUTTON_CLICK_ON, 0.7F));
-                }
-
                 this.onEnable();
                 this.randomAssOffset++;
             }
@@ -294,7 +209,6 @@ public class Module {
     public void initialize() {
     }
 
-
     public boolean isEnabled2() {
         return this.isEnabled();
     }
@@ -303,6 +217,3 @@ public class Module {
         return this.settingMap;
     }
 }
-
-
-

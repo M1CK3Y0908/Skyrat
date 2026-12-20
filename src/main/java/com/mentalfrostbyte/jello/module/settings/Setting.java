@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,12 +15,10 @@ public abstract class Setting<T> {
     public final String description;
     private final List<SettingObserver> observers = new ArrayList<>();
     private BooleanSupplier hidden = () -> false;
-    @NotNull
     public T currentValue;
-    @NotNull
     public T defaultValue;
 
-    public Setting(String name, String description, SettingType settingType, @NotNull T defaultValue) {
+    public Setting(String name, String description, SettingType settingType, T defaultValue) {
         this.settingType = settingType;
         this.currentValue = this.defaultValue = defaultValue;
         this.name = name;
@@ -69,7 +66,7 @@ public abstract class Setting<T> {
         return this.settingType;
     }
 
-    public @NotNull T getCurrentValue() {
+    public T getCurrentValue() {
         return this.currentValue;
     }
 
@@ -86,7 +83,7 @@ public abstract class Setting<T> {
         }
     }
 
-    public @NotNull T getDefaultValue() {
+    public T getDefaultValue() {
         return this.defaultValue;
     }
 

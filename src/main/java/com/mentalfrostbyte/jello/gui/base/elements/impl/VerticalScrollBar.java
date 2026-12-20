@@ -1,13 +1,11 @@
 package com.mentalfrostbyte.jello.gui.base.elements.impl;
 
 import com.google.gson.JsonObject;
-import com.mentalfrostbyte.Client;
 import com.mentalfrostbyte.jello.gui.base.elements.impl.button.types.VerticalScrollBarButton;
 import com.mentalfrostbyte.jello.gui.combined.CustomGuiScreen;
 import com.mentalfrostbyte.jello.gui.impl.jello.buttons.ScrollableContentPanel;
 import com.mentalfrostbyte.jello.gui.combined.AnimatedIconPanel;
 import com.mentalfrostbyte.jello.gui.base.interfaces.Class4293;
-import com.mentalfrostbyte.jello.util.client.ClientMode;
 import com.mentalfrostbyte.jello.util.client.render.Resources;
 import com.mentalfrostbyte.jello.util.client.render.theme.ClientColors;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
@@ -87,22 +85,9 @@ public class VerticalScrollBar extends AnimatedIconPanel implements Class4293 {
         int var5 = RenderUtil2.applyAlpha(ClientColors.DEEP_TEAL.getColor(), 0.2F * partialTicks);
         int var6 = this.xA;
         int var7 = this.widthA;
-        if (Client.getInstance().clientMode != ClientMode.JELLO) {
-            var4 = 0;
-            var7 -= 8;
-            var6 += 8;
-            RenderUtil.drawRoundedRect(
-                    (float) var6,
-                    (float) (this.yA + var4),
-                    (float) (var6 + var7),
-                    (float) (this.yA + this.heightA - var4),
-                    RenderUtil2.applyAlpha(ClientColors.MID_GREY.getColor(), 0.1F * partialTicks)
-            );
-        } else {
-            RenderUtil.drawImage((float) var6, (float) this.yA, (float) var7, 5.0F, Resources.verticalScrollBarTopPNG, 0.45F * partialTicks);
-            RenderUtil.drawImage((float) var6, (float) (this.yA + this.heightA - var4), (float) var7, 5.0F, Resources.verticalScrollBarBottomPNG, 0.45F * partialTicks);
-            RenderUtil.drawRoundedRect((float) var6, (float) (this.yA + var4), (float) (var6 + var7), (float) (this.yA + this.heightA - var4), var5);
-        }
+        RenderUtil.drawImage((float) var6, (float) this.yA, (float) var7, 5.0F, Resources.verticalScrollBarTopPNG, 0.45F * partialTicks);
+        RenderUtil.drawImage((float) var6, (float) (this.yA + this.heightA - var4), (float) var7, 5.0F, Resources.verticalScrollBarBottomPNG, 0.45F * partialTicks);
+        RenderUtil.drawRoundedRect((float) var6, (float) (this.yA + var4), (float) (var6 + var7), (float) (this.yA + this.heightA - var4), var5);
 
         super.draw(partialTicks);
     }

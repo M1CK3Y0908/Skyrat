@@ -9,7 +9,7 @@ public class ModListViewSize implements IWidthSetter {
    public void setWidth(CustomGuiScreen forScreen, CustomGuiScreen fromWidthOfThisScreen) {
       forScreen.setXA(0);
       if (fromWidthOfThisScreen == null) {
-         forScreen.setWidthA(Minecraft.getInstance().getMainWindow().getWidth());
+         forScreen.setWidthA(Minecraft.getInstance().getWindow().getScreenWidth());
       } else {
          forScreen.setWidthA(fromWidthOfThisScreen.getWidthA());
       }

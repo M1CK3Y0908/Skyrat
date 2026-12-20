@@ -3,6 +3,7 @@ package com.mentalfrostbyte.jello.migration;
 import com.mentalfrostbyte.jello.gui.base.elements.impl.button.types.TextButton;
 import com.mentalfrostbyte.jello.gui.combined.CustomGuiScreen;
 import com.mentalfrostbyte.jello.gui.impl.jello.mainmenu.MainMenuScreen;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -23,7 +24,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class SigmaMenuHostScreen extends Screen {
 	private static final Logger LOGGER = LoggerFactory.getLogger("SigmaMigration");
-	private static final int GLFW_KEY_ESCAPE = 256;
+	private static final int KEY_ESCAPE = InputConstants.KEY_ESCAPE;
 
 	private MainMenuScreen root;
 	private int lastMouseX;
@@ -204,7 +205,7 @@ public final class SigmaMenuHostScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (event.input() == GLFW_KEY_ESCAPE) {
+		if (event.input() == KEY_ESCAPE) {
 			// Escape must not close the hosted menu. The legacy root would start
 			// its goodbye fade, which has no further screen transition in a
 			// title-screen host.

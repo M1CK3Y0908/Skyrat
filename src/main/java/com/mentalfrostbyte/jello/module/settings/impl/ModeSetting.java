@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.mentalfrostbyte.jello.module.settings.Setting;
 import com.mentalfrostbyte.jello.module.settings.SettingType;
 import com.mentalfrostbyte.jello.util.system.other.GsonUtil;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.List;
@@ -23,7 +22,7 @@ public class ModeSetting extends Setting<String> {
 
     private final List<String> modes;
 
-    public @NotNull String getCurrentValue() {
+    public String getCurrentValue() {
         return this.currentValue;
     }
 

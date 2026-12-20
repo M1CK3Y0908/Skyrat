@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.mentalfrostbyte.jello.module.settings.Setting;
 import com.mentalfrostbyte.jello.module.settings.SettingType;
 import com.mentalfrostbyte.jello.util.system.other.GsonUtil;
-import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
 
@@ -35,7 +34,7 @@ public class ColorSetting extends Setting<Integer> {
         return jsonObject;
     }
 
-    public @NotNull Integer getCurrentValue() {
+    public Integer getCurrentValue() {
         if (!this.rainbow) {
             return this.currentValue;
         } else {

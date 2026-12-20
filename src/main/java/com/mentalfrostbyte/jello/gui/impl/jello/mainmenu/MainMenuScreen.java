@@ -5,6 +5,7 @@ import com.mentalfrostbyte.jello.gui.base.elements.impl.FloatingBubble;
 import com.mentalfrostbyte.jello.gui.base.elements.impl.critical.Screen;
 import com.mentalfrostbyte.jello.gui.combined.CustomGuiScreen;
 import com.mentalfrostbyte.jello.migration.SigmaGl;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mentalfrostbyte.jello.util.client.render.theme.ClientColors;
 import com.mentalfrostbyte.jello.util.system.math.MathHelper;
 import com.mentalfrostbyte.jello.util.client.render.ResourceRegistry;
@@ -239,7 +240,7 @@ public class MainMenuScreen extends Screen {
     @Override
     public void keyPressed(int keyCode) {
         super.keyPressed(keyCode);
-        if (keyCode == 256) { //escape key
+        if (keyCode == InputConstants.KEY_ESCAPE) {
             this.goOut();
         }
     }

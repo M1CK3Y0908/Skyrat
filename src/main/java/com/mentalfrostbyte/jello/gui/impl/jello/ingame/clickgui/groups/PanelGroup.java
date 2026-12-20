@@ -12,7 +12,7 @@ import com.mentalfrostbyte.jello.util.client.render.Resources;
 import com.mentalfrostbyte.jello.util.client.render.theme.ClientColors;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil2;
-import org.lwjgl.opengl.GL11;
+import com.mentalfrostbyte.jello.migration.SigmaGl;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -136,9 +136,9 @@ public class PanelGroup extends AnimatedIconPanel {
                 FontSizeAdjust.field14488,
                 FontSizeAdjust.NEGATE_AND_DIVIDE_BY_2
         );
-        GL11.glPushMatrix();
+        SigmaGl.glPushMatrix();
         super.draw(partialTicks * partialTicks);
-        GL11.glPopMatrix();
+        SigmaGl.glPopMatrix();
         if (this.modListView.method13513() > 0) {
             RenderUtil.drawImage(
                     (float) this.getXA(),
