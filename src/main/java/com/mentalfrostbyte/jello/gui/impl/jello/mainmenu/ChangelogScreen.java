@@ -14,34 +14,28 @@ import com.mentalfrostbyte.jello.util.client.render.theme.ClientColors;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil2;
 import com.mentalfrostbyte.jello.util.system.math.SmoothInterpolator;
-import org.lwjgl.glfw.GLFW;
 import org.newdawn.slick.TrueTypeFont;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-
-import static com.mentalfrostbyte.jello.util.game.MinecraftUtil.mc;
-
+/**
+ * Retained Jello Changelog screen. The old screen loaded run/changelog.json,
+ * could open external links and changed the OS window title as an easter egg.
+ * Those non-visual side effects are removed here: the changelog is embedded and
+ * only the original scrolling/animation rendering is kept.
+ */
 public class ChangelogScreen extends CustomGuiScreen {
     public Animation animation = new Animation(380, 200, Animation.Direction.BACKWARDS);
     public ScrollableContentPanel scrollPanel;
     private static JsonArray cachedChangelog;
 
-    public static int opencount = 0;
-    private boolean wasHovered = false;
-    public static boolean isEasteregg = false;
-
-    private static final Path LOCAL_CHANGELOG_FILE = Path.of("run", "changelog.json");
-    private static final String DEFAULT_LOCAL_CHANGELOG = """
+    private static final String EMBEDDED_CHANGELOG = """
             [
                 {
-                    "title": "5.1.1 (1.16.4) Update",
+                    "title": "26.4.1 Visual Migration",
                     "changes": [
-                        "Moved changelog source to local file: run/changelog.json",
-                        "Switched changelog workflow to local-only to avoid publishing on GitHub",
-                        "You can edit run/changelog.json directly for future updates"
+                        "Migrated the Sigma 1.16.4 visual client to Minecraft 26.4.1",
+                        "Retained the Jello main menu, ClickGui, KeyStrokes and ActiveMods",
+                        "Removed gameplay, network, audio, disk persistence and chat sending",
+                        "Changelog content is embedded; no local files are read or written"
                     ]
                 },
                 {
@@ -68,11 +62,14 @@ public class ChangelogScreen extends CustomGuiScreen {
         this.scrollPanel = new ScrollableContentPanel(this, "scroll", 100, 200, var5 - 200, var6 - 200);
         this.scrollPanel.method13518(true);
         this.showAlert(this.scrollPanel);
-        new Thread(() -> this.method13490(this.getChangelog())).start();
+        // The old code loaded this from disk on a background thread. The data is
+        // now embedded, so parse it synchronously and queue the retained change
+        // rows on the next dimension update.
+        this.method13490(this.getChangelog());
     }
 
     public void method13490(JsonArray var1) {
-        if (var1 != null) {
+        if (var1 != null && this.getParent() != null) {
             this.getParent().runThisOnDimensionUpdate(new Class576(this, var1));
         }
     }
@@ -121,60 +118,18 @@ public class ChangelogScreen extends CustomGuiScreen {
                 100.0f, 150.0f,
                 versionText,
                 RenderUtil2.applyAlpha(ClientColors.LIGHT_GREYISH_BLUE.getColor(), 0.6f * partialTicks));
-        if (opencount >= 10) {
-            if (opencount >= 56) {
-                GLFW.glfwSetWindowTitle(mc.getMainWindow().getHandle(), "LLTP!");
-            } else {
-                GLFW.glfwSetWindowTitle(mc.getMainWindow().getHandle(), "Sigma Never Die!!!");
-            }
-            isEasteregg = true;
-        }
         super.draw(partialTicks);
     }
 
     public JsonArray getChangelog() {
         if (cachedChangelog != null) {
             return cachedChangelog;
-        } else {
-            String jsonString = getChanges();
-            try {
-                cachedChangelog = JsonParser.parseString(jsonString).getAsJsonArray();
-            } catch (JsonParseException e) {
-                throw new RuntimeException("Invalid JSON format for changelog", e);
-            }
-            return cachedChangelog;
         }
-    }
-
-    private String getChanges() {
         try {
-            ensureLocalChangelogFile();
-            return Files.readString(LOCAL_CHANGELOG_FILE, StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            Client.logger.error("Failed to read local changelog file: " + LOCAL_CHANGELOG_FILE, e);
-            return DEFAULT_LOCAL_CHANGELOG;
+            cachedChangelog = JsonParser.parseString(EMBEDDED_CHANGELOG).getAsJsonArray();
+        } catch (JsonParseException e) {
+            throw new RuntimeException("Invalid embedded changelog JSON", e);
         }
-    }
-
-    @Override
-    public void setHovered(boolean hovered) {
-        if (hovered && !wasHovered) {
-            opencount++;
-        }
-        super.setHovered(hovered);
-        wasHovered = hovered;
-    }
-
-    private void ensureLocalChangelogFile() throws IOException {
-        if (Files.exists(LOCAL_CHANGELOG_FILE)) {
-            return;
-        }
-
-        Path parent = LOCAL_CHANGELOG_FILE.getParent();
-        if (parent != null) {
-            Files.createDirectories(parent);
-        }
-
-        Files.writeString(LOCAL_CHANGELOG_FILE, DEFAULT_LOCAL_CHANGELOG, StandardCharsets.UTF_8);
+        return cachedChangelog;
     }
 }

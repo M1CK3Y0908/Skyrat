@@ -116,10 +116,9 @@ public class JelloMainMenu extends CustomGuiScreen {
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.gui.setScreen(new OptionsScreen(minecraft.gui.screen(), minecraft.options));
         });
-        // Alt Manager, Switch, Realms and Changelog remain visual placeholders
-        // until their retained screens are migrated.
-        this.changelogButton.onClick((var1x, var2x) -> {
-        });
+        this.changelogButton.onClick((var1x, var2x) -> ((MainMenuScreen) this.getParent()).animateIn());
+        // Alt Manager, Switch and Realms remain visual placeholders: their old
+        // destinations depended on account/network services or the Classic mode.
         this.switchButton.onClick((var1x, var2x) -> {
         });
         this.altManagerButton.onClick((var1x, var2x) -> {

@@ -132,14 +132,15 @@ public final class SigmaMenuHostScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (event.input() == KEY_ESCAPE) {
-			// Escape must not close the hosted menu. The legacy root would start
-			// its goodbye fade, which has no further screen transition in a
-			// title-screen host.
-			return true;
-		}
 		if (this.root != null) {
+			// MainMenuScreen treats Escape as the old "goOut" transition, which
+			// closes the Changelog overlay when it is open and otherwise leaves
+			// the idle title menu unchanged.
 			this.root.keyPressed(event.input());
+		}
+		if (event.input() == KEY_ESCAPE) {
+			// Escape must not close the hosted menu screen itself.
+			return true;
 		}
 		return super.keyPressed(event);
 	}

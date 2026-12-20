@@ -3,6 +3,7 @@ package com.mentalfrostbyte.jello.migration;
 import com.mentalfrostbyte.Client;
 import com.mentalfrostbyte.jello.event.impl.game.render.EventRender2DOffset;
 import com.mentalfrostbyte.jello.event.impl.game.world.EventTick;
+import com.mentalfrostbyte.jello.event.impl.player.EventUpdate;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -53,6 +54,9 @@ public final class SigmaHooks {
 			}
 		}
 		handleClickGuiKey(minecraft);
+		if (minecraft.player != null) {
+			EventBus.call(new EventUpdate());
+		}
 		EventBus.call(new EventTick());
 	}
 

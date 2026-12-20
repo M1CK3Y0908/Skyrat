@@ -23,20 +23,20 @@ public class Compass extends Module {
     @EventTarget
     public void onRender(EventRender2DOffset eventRender2DOffset) {
         if (this.isEnabled() && mc.player != null) {
-            if (! Minecraft.getInstance().gameSettings.hideGUI) {
+            if (! mc.gui.hud.isHidden()) {
                 int var4 = 5;
                 int var5 = 60;
-                int var6 = !Minecraft.getInstance().gameSettings.showDebugInfo ? 0 : 60;
-                List<Integer> var7 = this.method16660((int) this.method16662(mc.player.rotationYaw), var4);
+                int var6 = !Minecraft.getInstance().getDebugOverlay().showDebugScreen() ? 0 : 60;
+                List<Integer> var7 = this.method16660((int) this.method16662(mc.player.getYRot()), var4);
                 int var8 = var7.get(var4);
-                if (var8 == 0 && this.method16662(mc.player.rotationYaw) > 345.0F) {
+                if (var8 == 0 && this.method16662(mc.player.getYRot()) > 345.0F) {
                     var8 = 360;
                 }
 
-                float var9 = 7.0F + this.method16662(mc.player.rotationYaw) - (float) var8;
+                float var9 = 7.0F + this.method16662(mc.player.getYRot()) - (float) var8;
                 double var10 = var9 / 15.0F * (float) var5;
                 RenderUtil.drawImage(
-                        (float) (mc.getMainWindow().getWidth() / 2) - (float) (var4 * var5) * 1.5F,
+                        (float) (mc.getWindow().getScreenWidth() / 2) - (float) (var4 * var5) * 1.5F,
                         -40.0F,
                         (float) (var4 * var5 * 2) * 1.5F,
                         (float) (220 + var6),
@@ -50,7 +50,7 @@ public class Compass extends Module {
                     double var15 = Math.max(0.0, Math.min(((double) (var12 * var5) - var10) / (double) ((float) (var5 * var4)), 1.0));
                     double var17 = Math.max(0.0, Math.min(2.25 - ((double) (var12 * var5) - var10) / (double) ((float) (var5 * var4)), 1.0));
                     float var19 = (float) Math.min(var15, var17);
-                    this.method16658(mc.getMainWindow().getWidth() / 2 + var12 * var5 - (int) var10 - (var4 + 1) * var5 - 2, 30 + var6, var5, var14, var19 * 0.8F);
+                    this.method16658(mc.getWindow().getScreenWidth() / 2 + var12 * var5 - (int) var10 - (var4 + 1) * var5 - 2, 30 + var6, var5, var14, var19 * 0.8F);
                 }
             }
         }

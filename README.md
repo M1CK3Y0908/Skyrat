@@ -8,11 +8,13 @@ The previous Fabric-based SkyRat mod is preserved in git history; `main` now car
 
 ![Singleplayer hover state in the migrated Sigma main menu](docs/main-menu-hover.png)
 
-![Retained Jello ClickGui over a blurred 26.4.1 world](docs/clickgui.png)
+![Retained Sigma Changelog overlay](docs/changelog.png)
+
+![Retained Jello ClickGui with the migrated visual modules over a blurred 26.4.1 world](docs/clickgui.png)
 
 ![Right-click settings panel for the migrated ActiveMods module](docs/clickgui-settings.png)
 
-![Migrated KeyStrokes and ActiveMods HUD in a 26.4.1 world](docs/keystrokes-hud.png)
+![Migrated KeyStrokes, ActiveMods, Compass and Coords HUD in a 26.4.1 world](docs/hud.png)
 
 ## Current status
 
@@ -32,22 +34,27 @@ re-creation:
 - Singleplayer opens the vanilla 26.4.1 `SelectWorldScreen`, Options opens `OptionsScreen`,
   Multiplayer is wired to `JoinMultiplayerScreen`, and Exit fades out and stops the client. The
   Singleplayer, Options and Exit paths were exercised locally against 26.4.1.
-- Alt Manager, Switch, Realms and Changelog currently keep their visual hover/click animation but have
-  no destination yet. Changelog can reuse the migrated scroll panel widgets; the other destinations
-  depend on the later visual-screen pass.
+- Changelog opens the retained `ChangelogScreen` overlay with its scrolling `Change` rows and
+  animations. Its data is embedded in the client; the old disk-backed `run/changelog.json`, external
+  link opening and OS window-title easter egg are removed. Escape fades the overlay back to the main
+  menu (exercised locally).
+- Alt Manager, Switch and Realms currently keep their visual hover/click animation but have no
+  destination yet; those old destinations depended on account/network services or the Classic mode.
 - Connected/click audio, ViaVersion version comparisons, alerts, loading overlays and other
   non-visual main-menu behavior have been removed.
 
 ### Visual module core, KeyStrokes and ClickGui
 
 - The old module base, settings classes, event bus and module categories were migrated to a
-  visual-only `ModuleManager`. Only retained visual modules exist: currently `ActiveMods` and
-  `KeyStrokes`. No combat, movement, world, player, item or exploit modules are registered.
-- `ActiveMods` (the Jello array-list HUD) and `KeyStrokes` are migrated from the old Jello modules and
-  enabled on startup. Old 1.16.4 keybinding/event-bus hooks were adapted to 26.4 `KeyMapping` state
-  polling while keeping the original layouts, animations and rendering. Both render through the
-  injected `Hud.extractRenderState` hook and were verified in a local world on 26.4.1. F1 HUD hiding
-  and the F3 debug overlay suppress them.
+  visual-only `ModuleManager`. Only retained visual modules exist: currently `ActiveMods`, `Compass`,
+  `Coords` and `KeyStrokes`. No combat, movement, world, player, item or exploit modules are
+  registered.
+- `ActiveMods` (the Jello array-list HUD), `KeyStrokes`, `Compass` and `Coords` are migrated from the
+  old Jello modules and enabled in the visual-only default profile. Old 1.16.4 keybinding/event-bus
+  hooks were adapted to 26.4 `KeyMapping`/player/entity APIs while keeping the original layouts,
+  animations and rendering. They render through the injected `Hud.extractRenderState` hook and were
+  verified together in a local world on 26.4.1. F1 HUD hiding and the F3 debug overlay suppress the
+  applicable HUD elements.
 - The retained Jello `ClickGuiScreen` is hosted by `SigmaClickGuiHostScreen` and renders the `Gui`
   panel with the original `PanelGroup`, `ModListView`, `ScrollableContentPanel`, `VerticalScrollBar`,
   `SettingGroup` and `SettingPanel` classes. The world behind it is blurred through 26.4's GUI
@@ -79,7 +86,8 @@ re-creation:
 
 The rest of the old visual source remains imported under `legacy/visual-src` in its original package
 layout and is not compiled until each screen/widget is ported. This includes the settings search/text
-widgets, Changelog, the remaining visual HUD modules and other retained visual screens.
+widgets, the remaining visual HUD modules (for example InfoHUD/TargetHUD/MiniMap) and other retained
+visual screens.
 
 ### Direct-client build
 
@@ -101,21 +109,24 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-25.0.3'
 The patched client is written to `build/libs/Sigma-26.4.1-client.jar`.
 
 The final client was built from a clean tree and launched on Minecraft 26.4.1 without any migration
-JVM flags; the injected title hook reached the migrated main menu with no startup errors. The
-KeyStrokes/ActiveMods HUD, ClickGui, right-click settings panel and checkbox interaction were
-exercised in a local world before the migration-only diagnostics were removed.
+JVM flags; the injected title hook reached the migrated main menu with no startup errors. During
+development, the Changelog open/Escape-close flow, the four-module HUD, the four-row ClickGui,
+right-click settings and checkbox interaction were exercised in a local 26.4.1 world before the
+migration-only diagnostics were removed.
 
 ## Scope and known placeholders
 
 - This is a visual-only client. Combat, movement, world, player, item and exploit modules, network/IRC,
   audio/music playback, config/profile disk persistence, chat sending, Alt Manager, external-service
   integration and other non-visual Sigma behavior are not present in the compiled client.
-- The retained main menu's Changelog, Alt Manager, Switch and Realms buttons keep their visual
-  hover/click animation but currently have no destination. `ChangelogScreen` and the remaining
-  optional visual HUD screens/widgets remain available under `legacy/visual-src` for a future pass.
+- The retained main menu's Alt Manager, Switch and Realms buttons keep their visual hover/click
+  animation but currently have no destination. The remaining optional visual HUD screens/widgets
+  (for example InfoHUD/TargetHUD/MiniMap) and other retained visual screens remain available under
+  `legacy/visual-src` for a future pass.
 - The ClickGui settings panel supports the visual Boolean, Number, Mode, Colour and SubOption setting
   types. The old Input/Textbox/SpeedRamp/FontSwitch setting widgets are not compiled.
-- The module registry currently contains the retained `ActiveMods` and `KeyStrokes` visual modules.
+- The module registry currently contains the retained `ActiveMods`, `Compass`, `Coords` and
+  `KeyStrokes` visual modules.
 - No Fabric or ModernUI runtime is part of the client.
 
 The original Sigma source is GPL-3.0 licensed; see `LICENSE` and `NOTICE`.

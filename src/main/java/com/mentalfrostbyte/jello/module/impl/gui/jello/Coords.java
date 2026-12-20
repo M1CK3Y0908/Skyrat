@@ -2,6 +2,7 @@ package com.mentalfrostbyte.jello.module.impl.gui.jello;
 
 import com.mentalfrostbyte.jello.event.impl.game.render.EventRender2DOffset;
 import com.mentalfrostbyte.jello.event.impl.player.EventUpdate;
+import com.mentalfrostbyte.jello.migration.SigmaGl;
 import com.mentalfrostbyte.jello.gui.base.animations.Animation;
 import com.mentalfrostbyte.jello.module.Module;
 import com.mentalfrostbyte.jello.module.data.ModuleCategory;
@@ -12,7 +13,7 @@ import com.mentalfrostbyte.jello.util.game.render.RenderUtil;
 import com.mentalfrostbyte.jello.util.game.render.RenderUtil2;
 import com.mentalfrostbyte.jello.util.system.math.smoothing.EasingFunctions;
 import com.mentalfrostbyte.jello.util.system.math.smoothing.QuadraticEasing;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.client.Minecraft;
 import team.sdhq.eventBus.annotations.EventTarget;
 import team.sdhq.eventBus.annotations.priority.LowestPriority;
 
@@ -26,14 +27,14 @@ public class Coords extends Module {
 
     @EventTarget
     public void onPlayerTick(EventUpdate event) {
-        if (this.isEnabled()) {
-            boolean hasMoved = playerX != mc.player.getPosX() || playerY != mc.player.getPosY() || playerZ != mc.player.getPosZ();
+        if (this.isEnabled() && mc.player != null) {
+            boolean hasMoved = playerX != mc.player.getX() || playerY != mc.player.getY() || playerZ != mc.player.getZ();
 
-            playerX = mc.player.getPosX();
-            playerY = mc.player.getPosY();
-            playerZ = mc.player.getPosZ();
+            playerX = mc.player.getX();
+            playerY = mc.player.getY();
+            playerZ = mc.player.getZ();
 
-            boolean shouldAnimate = hasMoved || (!mc.player.isOnGround()) || mc.player.isSneaking();
+            boolean shouldAnimate = hasMoved || (!mc.player.onGround()) || mc.player.isShiftKeyDown();
             if (!shouldAnimate) {
                 if (this.coordinateAnimation.calcPercent() == 1.0F && this.coordinateAnimation.getDirection() == Animation.Direction.FORWARDS) {
                     this.coordinateAnimation.changeDirection(Animation.Direction.BACKWARDS);
@@ -47,9 +48,9 @@ public class Coords extends Module {
     @EventTarget
     @LowestPriority
     public void onRender2D(EventRender2DOffset event) {
-        if (this.isEnabled() && mc.player != null && !(mc.gameSettings.showDebugInfo || mc.gameSettings.hideGUI)) {
+        if (this.isEnabled() && mc.player != null && !(Minecraft.getInstance().getDebugOverlay().showDebugScreen() || mc.gui.hud.isHidden())) {
             float animationScale = Math.min(1.0F, 0.6F + this.coordinateAnimation.calcPercent() * 2.0F);
-            String coordinatesText = String.format("%.0f %.0f %.0f", mc.player.getPosX(), mc.player.getPosY(), mc.player.getPosZ());
+            String coordinatesText = String.format("%.0f %.0f %.0f", mc.player.getX(), mc.player.getY(), mc.player.getZ());
 
             float textX = 85;
             int textY = event.getYOffset();
@@ -63,10 +64,10 @@ public class Coords extends Module {
                 scaleFactor *= 0.9F + EasingFunctions.easeOutBack(Math.min(1.0F, this.coordinateAnimation.calcPercent() * 7.0F), 0.0F, 1.0F, 1.0F) * 0.1F;
             }
 
-            GL11.glPushMatrix();
-            GL11.glTranslatef(textX, (float) (textY + 10), 0.0F);
-            GL11.glScalef(scaleFactor, scaleFactor, 1.0F);
-            GL11.glTranslatef(-textX, (float) (-textY - 10), 0.0F);
+            SigmaGl.glPushMatrix();
+            SigmaGl.glTranslatef(textX, (float) (textY + 10), 0.0F);
+            SigmaGl.glScalef(scaleFactor, scaleFactor, 1.0F);
+            SigmaGl.glTranslatef(-textX, (float) (-textY - 10), 0.0F);
 
             RenderUtil.drawString(
                     ResourceRegistry.JelloLightFont18_1,
@@ -88,7 +89,7 @@ public class Coords extends Module {
                     FontSizeAdjust.field14488
             );
 
-            GL11.glPopMatrix();
+            SigmaGl.glPopMatrix();
         }
     }
 }

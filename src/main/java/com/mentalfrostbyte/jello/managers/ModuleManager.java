@@ -3,6 +3,8 @@ package com.mentalfrostbyte.jello.managers;
 import com.mentalfrostbyte.jello.module.Module;
 import com.mentalfrostbyte.jello.module.data.ModuleCategory;
 import com.mentalfrostbyte.jello.module.impl.gui.jello.ActiveMods;
+import com.mentalfrostbyte.jello.module.impl.gui.jello.Compass;
+import com.mentalfrostbyte.jello.module.impl.gui.jello.Coords;
 import com.mentalfrostbyte.jello.module.impl.gui.jello.KeyStrokes;
 
 import java.util.ArrayList;
@@ -25,6 +27,8 @@ public class ModuleManager {
     public ModuleManager() {
         this.register(new KeyStrokes());
         this.register(new ActiveMods());
+        this.register(new Compass());
+        this.register(new Coords());
 
         // Preserve the old manager's alphabetical module order; it determines
         // both ClickGui row order and category-panel order.
@@ -55,11 +59,12 @@ public class ModuleManager {
     }
 
     private void enableDefaults() {
-        // The HUD key display and active-mod list are part of the requested
-        // visual client and are enabled on startup, mirroring the old Jello
-        // default configuration.
+        // All retained HUD visuals are enabled in the visual-only default
+        // profile: key display, active-mod list, compass and coordinates.
         this.getModuleByClass(KeyStrokes.class).setEnabled(true);
         this.getModuleByClass(ActiveMods.class).setEnabled(true);
+        this.getModuleByClass(Compass.class).setEnabled(true);
+        this.getModuleByClass(Coords.class).setEnabled(true);
     }
 
     public Map<Class<? extends Module>, Module> getModuleMap() {
