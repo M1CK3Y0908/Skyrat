@@ -6,6 +6,12 @@ import com.mentalfrostbyte.jello.event.impl.game.world.EventTick;
 import com.mentalfrostbyte.jello.event.impl.player.EventUpdate;
 import com.mentalfrostbyte.jello.gui.combined.impl.LoadingScreen;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.FramerateLimitTracker;
+import com.mojang.blaze3d.platform.FramerateLimitTracker.FramerateThrottleReason;
+import com.mojang.blaze3d.platform.Monitor;
+import com.mojang.blaze3d.platform.VideoMode;
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.lang.reflect.Field;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -68,6 +74,57 @@ public final class SigmaHooks {
 			return "SkyRat" + title.substring("Minecraft".length());
 		}
 		return title;
+	}
+
+	/**
+	 * Called on the result of vanilla {@code FramerateLimitTracker.getFramerateLimit()}.
+	 *
+	 * <p>26.4.1 deliberately caps every screen without a level at 60 FPS. The
+	 * moved Jello main menu is still that kind of screen, so it was held at 60
+	 * even on a high-refresh display whose vsync could present it faster. Keep
+	 * the vanilla cap for every other out-of-level screen (and keep the iconified
+	 * and AFK limits), but let the SkyRat main menu run at the display refresh
+	 * rate that vsync follows.</p>
+	 */
+	public static int adjustMainMenuFramerateLimit(int limit, FramerateLimitTracker tracker) {
+		if (limit != 60 || tracker == null
+				|| tracker.getThrottleReason() != FramerateThrottleReason.OUT_OF_LEVEL_MENU) {
+			return limit;
+		}
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft == null || minecraft.gui == null
+				|| !(minecraft.gui.screen() instanceof SigmaMenuHostScreen)) {
+			return limit;
+		}
+		int refreshRate = currentDisplayRefreshRate(minecraft);
+		return refreshRate > 0 ? refreshRate : limit;
+	}
+
+	private static int currentDisplayRefreshRate(Minecraft minecraft) {
+		Window window = minecraft.getWindow();
+		if (window == null) {
+			return -1;
+		}
+		float refreshRate = 0.0F;
+		if (RenderSystem.isOnRenderThread()) {
+			VideoMode mode = window.getActiveVideoMode();
+			if (mode != null) {
+				refreshRate = mode.getRefreshRate();
+			}
+		}
+		if (!Float.isFinite(refreshRate) || refreshRate <= 0.0F) {
+			Monitor monitor = window.findBestMonitor();
+			if (monitor != null && monitor.currentMode() != null) {
+				refreshRate = monitor.currentMode().getRefreshRate();
+			}
+		}
+		if (!Float.isFinite(refreshRate) || refreshRate <= 0.0F) {
+			return -1;
+		}
+		// FramerateLimitTracker works in whole FPS. Rounding preserves the
+		// display's nominal rate (59.94 Hz -> 60, 119.88 Hz -> 120) instead of
+		// placing the software limiter just below the vsync cadence.
+		return Math.max(1, Math.round(refreshRate));
 	}
 
 	public static void onClientTick(Minecraft minecraft) {

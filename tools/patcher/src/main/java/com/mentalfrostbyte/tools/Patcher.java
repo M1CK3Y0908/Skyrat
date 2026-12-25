@@ -41,6 +41,8 @@ public final class Patcher {
 	private static final String MINECRAFT = "net/minecraft/client/Minecraft.class";
 	private static final String HUD = "net/minecraft/client/gui/Hud.class";
 	private static final String LOADING_OVERLAY = "net/minecraft/client/gui/screens/LoadingOverlay.class";
+	private static final String FRAMERATE_LIMIT_TRACKER =
+			"com/mojang/blaze3d/platform/FramerateLimitTracker.class";
 
 	private Patcher() {
 	}
@@ -63,7 +65,8 @@ public final class Patcher {
 			throw new IOException("Sigma payload does not contain the hook class");
 		}
 
-		Map<String, byte[]> targetClasses = readClasses(clientJar, TITLE_SCREEN, MINECRAFT, HUD, LOADING_OVERLAY);
+		Map<String, byte[]> targetClasses = readClasses(clientJar, TITLE_SCREEN, MINECRAFT, HUD, LOADING_OVERLAY,
+				FRAMERATE_LIMIT_TRACKER);
 		byte[] patchedTitleScreen = patchStart(targetClasses.get(TITLE_SCREEN),
 				"net/minecraft/client/gui/screens/TitleScreen", "init", "()V", "markTitleScreen", "()V", false);
 		byte[] patchedMinecraft = patchStart(targetClasses.get(MINECRAFT),
@@ -81,6 +84,11 @@ public final class Patcher {
 				"net/minecraft/client/gui/screens/LoadingOverlay", "extractRenderState",
 				"(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", "renderLoadingOverlay",
 				"(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", 1);
+		byte[] patchedFramerateLimitTracker = patchIntReturnsWithReceiver(
+				targetClasses.get(FRAMERATE_LIMIT_TRACKER),
+				"com/mojang/blaze3d/platform/FramerateLimitTracker", "getFramerateLimit", "()I",
+				"adjustMainMenuFramerateLimit",
+				"(ILcom/mojang/blaze3d/platform/FramerateLimitTracker;)I");
 
 		Files.createDirectories(outputJar.getParent());
 		Files.copy(clientJar, outputJar, StandardCopyOption.REPLACE_EXISTING);
@@ -97,12 +105,14 @@ public final class Patcher {
 			writeClass(zip, MINECRAFT, patchedMinecraft);
 			writeClass(zip, HUD, patchedHud);
 			writeClass(zip, LOADING_OVERLAY, patchedLoadingOverlay);
+			writeClass(zip, FRAMERATE_LIMIT_TRACKER, patchedFramerateLimitTracker);
 		}
 
 		System.out.println("Patched " + outputJar);
 		System.out.println("  merged " + payload.size() + " Sigma payload entries");
 		System.out.println("  hooks: TitleScreen.init, Minecraft.tick, Minecraft.createTitle, "
-				+ "Hud.extractRenderState, LoadingOverlay.registerTextures/extractRenderState");
+				+ "Hud.extractRenderState, LoadingOverlay.registerTextures/extractRenderState, "
+				+ "FramerateLimitTracker.getFramerateLimit");
 	}
 
 	private static Map<String, byte[]> readPayload(Path payloadJar) throws IOException {
@@ -207,6 +217,37 @@ public final class Patcher {
 			InsnList injection = new InsnList();
 			injection.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, hookName,
 					"(Ljava/lang/String;)Ljava/lang/String;", false));
+			method.instructions.insertBefore(instruction, injection);
+		}
+		return writeClassNode(classNode);
+	}
+
+	/**
+	 * Replaces every int return value of an instance method with
+	 * {@code hook(value, this)}. The hook can inspect the method's state and
+	 * either return the original value or a replacement.
+	 */
+	private static byte[] patchIntReturnsWithReceiver(byte[] original, String className, String methodName,
+			String methodDescriptor, String hookName, String hookDescriptor) throws IOException {
+		ClassNode classNode = readClassNode(original, className);
+		MethodNode method = findMethod(classNode, methodName, methodDescriptor);
+		if (method == null) {
+			throw new IOException(className + "." + methodName + methodDescriptor + " was not found");
+		}
+		List<AbstractInsnNode> returns = new ArrayList<>();
+		for (AbstractInsnNode instruction : method.instructions.toArray()) {
+			if (instruction.getOpcode() == Opcodes.IRETURN) {
+				returns.add(instruction);
+			}
+		}
+		if (returns.isEmpty()) {
+			throw new IOException(className + "." + methodName + methodDescriptor + " has no IRETURN");
+		}
+		for (AbstractInsnNode instruction : returns) {
+			InsnList injection = new InsnList();
+			// The return value is already on the operand stack: [value, this].
+			injection.add(new VarInsnNode(Opcodes.ALOAD, 0));
+			injection.add(new MethodInsnNode(Opcodes.INVOKESTATIC, HOOKS, hookName, hookDescriptor, false));
 			method.instructions.insertBefore(instruction, injection);
 		}
 		return writeClassNode(classNode);

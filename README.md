@@ -53,6 +53,11 @@ re-creation:
 - Hovering a main icon animates it and reveals its label; the top text buttons animate their
   underline. Main-menu input is forwarded at the original 20 Hz update cadence while drawing uses
   26.4's `GuiGraphicsExtractor` inside a design-pixel pose.
+- The vanilla 60 FPS cap for screens without a level is replaced for the Sigma main menu by the
+  active display's refresh rate. It is read from `Window.getActiveVideoMode()` (with the best
+  monitor's current mode as a fallback), so it follows the same display mode that vsync paces to:
+  at 120 Hz the main menu's frame limit is 120 FPS. The iconified, AFK and other out-of-level menu
+  limits keep their vanilla behaviour.
 - Singleplayer opens the vanilla 26.4.1 `SelectWorldScreen`, Options opens `OptionsScreen`,
   Multiplayer is wired to `JoinMultiplayerScreen`, and Exit fades out and stops the client. The
   Singleplayer, Options and Exit paths were exercised locally against 26.4.1.
@@ -142,10 +147,12 @@ visual screens.
   ignored `.direct/` directory.
 - `tools/patcher` merges the Sigma payload into the official client jar, strips the official jar
   signatures, and injects the visual hooks into `TitleScreen`, `Minecraft` (`tick` and
-  `createTitle`), `Hud` and `LoadingOverlay`.
+  `createTitle`), `Hud`, `LoadingOverlay` and `FramerateLimitTracker` (`getFramerateLimit`).
 - `src/main/java/com/mentalfrostbyte/jello/migration/SigmaHooks.java` is the entry point. The title
   hook replaces the vanilla title screen with the migrated Sigma main menu; the tick, HUD and
   createTitle hooks drive the visual module manager, rewritten SkyRat window title and HUD rendering;
+  the FramerateLimitTracker hook raises the main menu's 60 FPS cap to the display refresh rate and
+  leaves the other throttles alone;
   the LoadingOverlay hooks register the early loading-screen textures and draw the retained SKYRAT
   loading screen over the vanilla overlay.
 
@@ -164,10 +171,11 @@ development, the Changelog open/Escape-close flow, the retained-module HUD inclu
 the six-row ClickGui with BrainFreeze snow, right-click settings and checkbox interaction were exercised
 in a local 26.4.1 world before the migration-only diagnostics were removed. The Watermark was toggled
 off through its ClickGui row and confirmed to disappear from the HUD; the OS window title was checked
-as `SkyRat 26.4.1 - Singleplayer`. The Slick/AWT glyph atlases were also exercised in the main menu,
-Changelog, HUD, ClickGui and ActiveMods settings screens. The SKYRAT loading screen was exercised during
-startup (including a partially and fully filled progress bar) and through its transition to the main
-menu.
+as `SkyRat 26.4.1 - Singleplayer`. On the 120 Hz test display the main menu reported a 120 FPS limit
+and ran at about 119 FPS with vsync both enabled and disabled. The Slick/AWT glyph atlases were also
+exercised in the main menu, Changelog, HUD, ClickGui and ActiveMods settings screens. The SKYRAT
+loading screen was exercised during startup (including a partially and fully filled progress bar)
+and through its transition to the main menu.
 
 To regenerate the font atlases after changing a bundled TTF or adding a font size, run from the
 repository root with JDK 25:
